@@ -95,7 +95,7 @@ export interface TrackItem {
   durationSec: number;
   tuning: string;
   signatureMoment: string;
-  /** Exact folder name inside C:\Users\Marcus\Music\A Day To Remember - Stems */
+  /** Folder name inside the configured ADTR_STEMS_DIR (e.g. "01 - Sticks & Bricks") */
   stemsFolder?: string;
   cameras: FanCamera[];
   cues: LightingCue[];

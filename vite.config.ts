@@ -1,10 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin, ViteDevServer, PreviewServer } from 'vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-
-const STEMS_ROOT = 'C:\\Users\\Marcus\\Music\\A Day To Remember - Stems'
 
 function createRangeMiddleware(mountPath: string, rootDir: string) {
   return (server: ViteDevServer | PreviewServer) => {
@@ -67,9 +65,9 @@ function createRangeMiddleware(mountPath: string, rootDir: string) {
   }
 }
 
-function serveLocalMediaAndStemsPlugin(): Plugin {
+function serveLocalMediaAndStemsPlugin(stemsRoot: string): Plugin {
   const mediaMount = createRangeMiddleware('/media', path.resolve(process.cwd(), 'media'))
-  const stemsMount = createRangeMiddleware('/stems', STEMS_ROOT)
+  const stemsMount = createRangeMiddleware('/stems', stemsRoot)
   return {
     name: 'serve-local-media-and-stems',
     configureServer(server) {
@@ -83,20 +81,26 @@ function serveLocalMediaAndStemsPlugin(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), serveLocalMediaAndStemsPlugin()],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-          react: ['react', 'react-dom'],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const stemsRoot = env.ADTR_STEMS_DIR || path.resolve(process.cwd(), 'stems')
+
+  return {
+    base: './',
+    plugins: [react(), serveLocalMediaAndStemsPlugin(stemsRoot)],
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            three: ['three'],
+            react: ['react-dom', 'react'],
+          },
         },
       },
     },
-  },
+  }
 })
