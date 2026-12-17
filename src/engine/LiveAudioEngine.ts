@@ -78,80 +78,80 @@ export class LiveAudioEngine {
   private muted = false;
 
   public attachVideoElement(videoEl: HTMLVideoElement): void {
-    if (this.attachedEl === videoEl) return;
-    this.attachedEl = videoEl;
-
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
+    if (this.ctx && this.ctx.state === 'closed') {
+      this.ctx = null;
+      this.sourceNode = null;
+      this.attachedEl = null;
     }
+    if (this.attachedEl === videoEl && this.ctx) return;
 
-    const ctx = this.ctx;
-    this.sourceNode = ctx.createMediaElementSource(videoEl);
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!this.ctx) {
+        this.ctx = new AudioCtx();
+      }
+      const ctx = this.ctx;
+      this.sourceNode = ctx.createMediaElementSource(videoEl);
+      this.attachedEl = videoEl;
 
-    // 4-band parallel crossover filter bank on the REAL live recording
-    const subFilter = ctx.createBiquadFilter();
-    subFilter.type = 'lowpass';
-    subFilter.frequency.value = 150;
-    subFilter.Q.value = 0.7;
+      const subFilter = ctx.createBiquadFilter();
+      subFilter.type = 'lowpass';
+      subFilter.frequency.value = 150;
+      subFilter.Q.value = 0.7;
 
-    const guitarFilter = ctx.createBiquadFilter();
-    guitarFilter.type = 'bandpass';
-    guitarFilter.frequency.value = 460;
-    guitarFilter.Q.value = 0.75;
+      const guitarFilter = ctx.createBiquadFilter();
+      guitarFilter.type = 'bandpass';
+      guitarFilter.frequency.value = 460;
+      guitarFilter.Q.value = 0.75;
 
-    const vocalFilter = ctx.createBiquadFilter();
-    vocalFilter.type = 'bandpass';
-    vocalFilter.frequency.value = 2100;
-    vocalFilter.Q.value = 0.85;
+      const vocalFilter = ctx.createBiquadFilter();
+      vocalFilter.type = 'bandpass';
+      vocalFilter.frequency.value = 2100;
+      vocalFilter.Q.value = 0.85;
 
-    const crowdFilter = ctx.createBiquadFilter();
-    crowdFilter.type = 'highpass';
-    crowdFilter.frequency.value = 3800;
-    crowdFilter.Q.value = 0.7;
+      const crowdFilter = ctx.createBiquadFilter();
+      crowdFilter.type = 'highpass';
+      crowdFilter.frequency.value = 3800;
+      crowdFilter.Q.value = 0.7;
 
-    const gSub = ctx.createGain();
-    const gGuitars = ctx.createGain();
-    const gVocals = ctx.createGain();
-    const gCrowd = ctx.createGain();
+      const gSub = ctx.createGain();
+      const gGuitars = ctx.createGain();
+      const gVocals = ctx.createGain();
+      const gCrowd = ctx.createGain();
 
-    this.bandGains = {
-      sub: gSub,
-      guitars: gGuitars,
-      vocals: gVocals,
-      crowd: gCrowd,
-    };
+      this.bandGains = { sub: gSub, guitars: gGuitars, vocals: gVocals, crowd: gCrowd };
+      this.masterGain = ctx.createGain();
+      this.analyser = ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.analyser.smoothingTimeConstant = 0.76;
+      this.freqData = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
 
-    this.masterGain = ctx.createGain();
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = 256;
-    this.analyser.smoothingTimeConstant = 0.76;
-    this.freqData = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
+      this.sourceNode.connect(subFilter);
+      subFilter.connect(gSub);
+      gSub.connect(this.masterGain);
 
-    // Wire parallel crossover bands -> master -> analyser -> speakers
-    this.sourceNode.connect(subFilter);
-    subFilter.connect(gSub);
-    gSub.connect(this.masterGain);
+      this.sourceNode.connect(guitarFilter);
+      guitarFilter.connect(gGuitars);
+      gGuitars.connect(this.masterGain);
 
-    this.sourceNode.connect(guitarFilter);
-    guitarFilter.connect(gGuitars);
-    gGuitars.connect(this.masterGain);
+      this.sourceNode.connect(vocalFilter);
+      vocalFilter.connect(gVocals);
+      gVocals.connect(this.masterGain);
 
-    this.sourceNode.connect(vocalFilter);
-    vocalFilter.connect(gVocals);
-    gVocals.connect(this.masterGain);
+      this.sourceNode.connect(crowdFilter);
+      crowdFilter.connect(gCrowd);
+      gCrowd.connect(this.masterGain);
 
-    this.sourceNode.connect(crowdFilter);
-    crowdFilter.connect(gCrowd);
-    gCrowd.connect(this.masterGain);
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(ctx.destination);
 
-    this.masterGain.connect(this.analyser);
-    this.analyser.connect(ctx.destination);
-
-    this.applyBands();
-    this.applyMasterVolume();
+      this.applyBands();
+      this.applyMasterVolume();
+    } catch {
+      // If element was already bound or browser blocks Web Audio, allow native HTML5 video audio to play normally
+    }
   }
 
   public resume(): void {

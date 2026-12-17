@@ -114,13 +114,7 @@ export function App() {
     };
   }, []);
 
-  // Cleanup audio engine on unmount
-  useEffect(() => {
-    const engine = audioEngineRef.current;
-    return () => {
-      engine?.dispose();
-    };
-  }, []);
+  // Keep LiveAudioEngine alive across React 18 StrictMode double-effect mounts (prevents closed AudioContext lock)
 
   // Automatically fly 3D camera into the active fan's perspective whenever Compare + Sync POV is on
   useEffect(() => {

@@ -239,6 +239,8 @@ export function createOrlandoJerseyTexture(): THREE.CanvasTexture {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.offset.x = 0.25;
   return tex;
 }
 

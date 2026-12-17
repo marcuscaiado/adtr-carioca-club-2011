@@ -47,9 +47,9 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     id: 'mezanino',
     label: 'Mezanino',
     subtitle: 'Mezanino direito real do Carioca Club (ângulo Mike William)',
-    position: [6.8, 3.85, 5.1],
-    target: [-0.7, 2.55, -2.2],
-    fov: 46,
+    position: [7.6, 4.15, 7.6],
+    target: [-0.25, 2.55, -2.0],
+    fov: 50,
   },
   {
     id: 'stageLeft',

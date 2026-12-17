@@ -120,23 +120,26 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
     onSourceModeChange?.(useLocal ? 'local-mp4' : 'youtube');
   }, [useLocal, onSourceModeChange]);
 
-  // Attach Web Audio API real-time crossover & FFT analyzer to the native <video> element once
-  useEffect(() => {
+  // Lazily attach Web Audio API crossover ONLY when playback actually starts (avoids React StrictMode AudioContext lock)
+  const ensureAudioBound = () => {
     const vid = videoRef.current;
     if (!vid) return;
     audioEngine.attachVideoElement(vid);
-  }, [audioEngine]);
+    audioEngine.resume();
+  };
 
   // Local MP4 play / pause / volume / speed sync
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
     vid.playbackRate = playbackRate;
+    vid.volume = muted ? 0 : volume;
+    vid.muted = muted;
     audioEngine.setVolume(volume, muted);
 
     if (useLocal) {
       if (isPlaying) {
-        audioEngine.resume();
+        ensureAudioBound();
         const p = vid.play();
         if (p) {
           p.catch(() => {
@@ -149,6 +152,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
     } else {
       vid.pause();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useLocal, isPlaying, volume, muted, playbackRate, camera.localMp4, audioEngine]);
 
   // Local MP4 seek sync
@@ -271,7 +275,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, whiteSpace: 'nowrap' }}>
             {useLocal && (
               <span
                 style={{
@@ -285,6 +289,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
                   color: '#6ee7b7',
                   fontSize: 10.5,
                   fontFamily: 'var(--font-mono)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <HardDrive size={11} /> MP4 Local
@@ -301,9 +306,10 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
                 fontSize: 11,
                 color: '#94a3b8',
                 textDecoration: 'none',
+                whiteSpace: 'nowrap',
               }}
             >
-              YouTube original <ExternalLink size={12} />
+              YouTube <ExternalLink size={12} />
             </a>
           </div>
         </div>
@@ -344,7 +350,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
           }}
           onPlay={() => {
             if (useLocal) {
-              audioEngine.resume();
+              ensureAudioBound();
               onPlayStateSync(true);
             }
           }}

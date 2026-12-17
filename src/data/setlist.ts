@@ -36,8 +36,8 @@ export function inferFanStagePreset(cam: FanCamera): 'front' | 'pit' | 'mezanino
 export function getRealLifeFanView(cam: FanCamera): CustomCameraView {
   const uploader = cam.uploader.toLowerCase();
   if (uploader.includes('mike william')) {
-    // Verified from zvcrTtc1Wgc & 8howVJMdTkw: elevated right mezanino behind the vertical truss, diagonal view across stage & Carioca Club apron
-    return { position: [6.8, 3.85, 5.1], target: [-0.7, 2.55, -2.2], fov: 46 };
+    // Verified 1:1 from zvcrTtc1Wgc & 8howVJMdTkw: wide elevated right mezanino showing full stage, right truss & Carioca Club apron
+    return { position: [7.6, 4.15, 7.6], target: [-0.25, 2.55, -2.0], fov: 50 };
   }
   if (uploader.includes('carolina gomes')) {
     // Verified from TBhVMFAnr_A & 5B5mf9r4YTc: floor front-center slightly left, handheld above heads looking slightly up
