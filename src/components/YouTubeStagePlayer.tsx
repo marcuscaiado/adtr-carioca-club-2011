@@ -49,6 +49,8 @@ interface YouTubeStagePlayerProps {
   camera: FanCamera;
   compareMode: boolean;
   isPlaying: boolean;
+  /** When 'stems', live video stays muted (still plays visually if Compare is open!) so studio stems own the audio */
+  audioSource: 'live' | 'stems';
   volume: number;
   muted: boolean;
   playbackRate: number;
@@ -86,6 +88,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   camera,
   compareMode,
   isPlaying,
+  audioSource,
   volume,
   muted,
   playbackRate,
@@ -132,28 +135,24 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid) return;
+    const effectiveMuted = muted || audioSource === 'stems';
     vid.playbackRate = playbackRate;
-    vid.volume = muted ? 0 : volume;
-    vid.muted = muted;
-    audioEngine.setVolume(volume, muted);
+    vid.volume = effectiveMuted ? 0 : volume;
+    vid.muted = effectiveMuted;
+    audioEngine.setVolume(volume, effectiveMuted);
 
-    if (useLocal) {
-      if (isPlaying) {
-        ensureAudioBound();
-        const p = vid.play();
-        if (p) {
-          p.catch(() => {
-            // Browser blocked autoplay before user click
-          });
-        }
-      } else {
-        vid.pause();
+    const shouldPlayVideo = useLocal && isPlaying && (audioSource === 'live' || compareMode);
+    if (shouldPlayVideo) {
+      if (audioSource === 'live') ensureAudioBound();
+      const p = vid.play();
+      if (p) {
+        p.catch(() => {});
       }
     } else {
       vid.pause();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [useLocal, isPlaying, volume, muted, playbackRate, camera.localMp4, audioEngine]);
+  }, [useLocal, isPlaying, audioSource, compareMode, volume, muted, playbackRate, camera.localMp4, audioEngine]);
 
   // Local MP4 seek sync
   useEffect(() => {
@@ -223,12 +222,13 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   // YouTube play/pause/volume/seek sync when in fallback mode
   useEffect(() => {
     if (useLocal || !ytReadyRef.current || !ytPlayerRef.current) return;
+    const effectiveMuted = muted || audioSource === 'stems';
     ytPlayerRef.current.setVolume(Math.round(volume * 100));
-    if (muted) ytPlayerRef.current.mute();
+    if (effectiveMuted) ytPlayerRef.current.mute();
     else ytPlayerRef.current.unMute();
-    if (isPlaying) ytPlayerRef.current.playVideo();
+    if (isPlaying && (audioSource === 'live' || compareMode)) ytPlayerRef.current.playVideo();
     else ytPlayerRef.current.pauseVideo();
-  }, [useLocal, isPlaying, volume, muted]);
+  }, [useLocal, isPlaying, audioSource, compareMode, volume, muted]);
 
   useEffect(() => {
     if (!seekRequest || useLocal || !ytReadyRef.current || !ytPlayerRef.current) return;
@@ -333,34 +333,37 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
             background: '#000',
           }}
           onTimeUpdate={(e) => {
-            if (!useLocal) return;
+            if (!useLocal || audioSource !== 'live') return;
             const v = e.currentTarget;
             onTimeUpdate(v.currentTime, Number.isFinite(v.duration) && v.duration > 0 ? v.duration : track.durationSec);
           }}
           onLoadedMetadata={(e) => {
             if (!useLocal) return;
             const v = e.currentTarget;
-            if (Number.isFinite(v.duration) && v.duration > 0) {
+            if (camera.startOffsetSec && v.currentTime < camera.startOffsetSec) {
+              v.currentTime = camera.startOffsetSec;
+            }
+            if (audioSource === 'live' && Number.isFinite(v.duration) && v.duration > 0) {
               onTimeUpdate(v.currentTime, v.duration);
             }
-            if (isPlayingRef.current) {
-              audioEngine.resume();
+            if (isPlayingRef.current && (audioSource === 'live' || compareMode)) {
+              if (audioSource === 'live') ensureAudioBound();
               void v.play().catch(() => {});
             }
           }}
           onPlay={() => {
-            if (useLocal) {
+            if (useLocal && audioSource === 'live') {
               ensureAudioBound();
               onPlayStateSync(true);
             }
           }}
           onPause={() => {
-            if (useLocal && !videoRef.current?.ended) {
+            if (useLocal && audioSource === 'live' && !videoRef.current?.ended) {
               onPlayStateSync(false);
             }
           }}
           onEnded={() => {
-            if (useLocal) onEnded();
+            if (useLocal && audioSource === 'live') onEnded();
           }}
           onError={() => {
             if (camera.localMp4) setLocalFailed(true);

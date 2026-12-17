@@ -95,6 +95,8 @@ export interface TrackItem {
   durationSec: number;
   tuning: string;
   signatureMoment: string;
+  /** Exact folder name inside C:\Users\Marcus\Music\A Day To Remember - Stems */
+  stemsFolder?: string;
   cameras: FanCamera[];
   cues: LightingCue[];
   sections: SongSection[];
@@ -123,7 +125,7 @@ export const SHOW_META = {
 
 export const SETLIST: TrackItem[] = [
   {
-    index: 1,
+    index: 0,
     id: 'intro-abertura',
     title: 'Intro / Entrada no Palco',
     album: 'What Separates Me from You Tour',
@@ -156,7 +158,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 2,
+    index: 1,
     id: 'sticks-and-bricks',
     title: 'Sticks & Bricks',
     album: 'What Separates Me from You',
@@ -164,6 +166,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 186,
     durationSec: 259,
     tuning: 'Drop C',
+    stemsFolder: '01 - Sticks & Bricks',
     signatureMoment: 'Abertura explosiva! O Carioca Club inteiro sai do chão no primeiro breakdown.',
     waveformSeed: 202,
     cameras: [
@@ -200,7 +203,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 3,
+    index: 2,
     id: 'danger-in-starting-a-fire',
     title: 'The Danger in Starting a Fire',
     album: 'For Those Who Have Heart',
@@ -208,6 +211,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 174,
     durationSec: 173,
     tuning: 'Drop C',
+    stemsFolder: '02 - The Danger in Starting a Fire',
     signatureMoment: 'Feixes verde-ácido e amarelo dourado cortam a fumaça enquanto Kevin detona na regata #12.',
     waveformSeed: 303,
     cameras: [
@@ -242,7 +246,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 4,
+    index: 3,
     id: 'a-shot-in-the-dark',
     title: 'A Shot in the Dark',
     album: 'For Those Who Have Heart',
@@ -250,6 +254,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 178,
     durationSec: 204,
     tuning: 'Drop C',
+    stemsFolder: '03 - A Shot in the Dark',
     signatureMoment: 'Emendada sem respiro! Guitarras rápidas e estrobo frio no meio da pista.',
     waveformSeed: 404,
     cameras: [
@@ -276,7 +281,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 5,
+    index: 4,
     id: 'my-life-for-hire',
     title: 'My Life for Hire',
     album: 'Homesick',
@@ -284,6 +289,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 162,
     durationSec: 223,
     tuning: 'Drop C',
+    stemsFolder: '04 - My Life for Hire',
     signatureMoment: 'Refrão gritado em uníssono pelo Carioca Club lotado + breakdown pesadíssimo no meio.',
     waveformSeed: 505,
     cameras: [
@@ -311,7 +317,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 6,
+    index: 5,
     id: 'im-made-of-wax-larry',
     title: "I'm Made of Wax, Larry, What Are You Made Of?",
     album: 'Homesick',
@@ -319,6 +325,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 170,
     durationSec: 178,
     tuning: 'Drop C',
+    stemsFolder: "05 - I'm Made of Wax, Larry, What Are You Made Of",
     signatureMoment: '"EVERYBODY\'S OUT TO GET ME!" — Pista inteira pulando sincronizada.',
     waveformSeed: 606,
     cameras: [
@@ -345,7 +352,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 7,
+    index: 6,
     id: 'all-signs-point-to-lauderdale',
     title: 'All Signs Point to Lauderdale',
     album: 'What Separates Me from You',
@@ -353,6 +360,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 176,
     durationSec: 182,
     tuning: 'Drop C',
+    stemsFolder: '06 - All Signs Point to Lauderdale',
     signatureMoment: 'Energia pop-punk pura! "I hate this town, it\'s so washed up!" com o público inteiro de braços pro alto.',
     waveformSeed: 707,
     cameras: [
@@ -380,7 +388,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 8,
+    index: 7,
     id: 'all-i-want',
     title: 'All I Want',
     album: 'What Separates Me from You',
@@ -388,6 +396,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 164,
     durationSec: 194,
     tuning: 'Drop C',
+    stemsFolder: '07 - All I Want',
     signatureMoment: 'Single principal da turnê! Crowdsurfing sem parar em direção à grade.',
     waveformSeed: 808,
     cameras: [
@@ -415,7 +424,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 9,
+    index: 8,
     id: 'mr-highways-thinking-about-the-end',
     title: "Mr. Highway's Thinking About the End",
     album: 'Homesick',
@@ -423,6 +432,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 168,
     durationSec: 213,
     tuning: 'Drop C',
+    stemsFolder: "08 - Mr. Highway's Thinking About the End",
     signatureMoment: '"DISRESPECT YOUR SURROUNDINGS!" — O momento mais caótico da noite no Carioca Club.',
     waveformSeed: 909,
     cameras: [
@@ -451,7 +461,7 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 10,
+    index: 9,
     id: '2nd-sucks',
     title: '2nd Sucks',
     album: 'What Separates Me from You',
@@ -459,6 +469,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 184,
     durationSec: 137,
     tuning: 'Drop B',
+    stemsFolder: '09 - 2nd Sucks',
     signatureMoment: '"FIGHT!" — Peso extremo em Drop B com circle pit gigante abrindo no meio do Carioca Club.',
     waveformSeed: 1010,
     cameras: [
@@ -493,15 +504,16 @@ export const SETLIST: TrackItem[] = [
     ],
   },
   {
-    index: 11,
-    id: 'fast-forward-you-shouldve-killed-me',
-    title: "Fast Forward to 2012 / You Should've Killed Me",
+    index: 10,
+    id: 'fast-forward-to-2012',
+    title: 'Fast Forward to 2012',
     album: 'For Those Who Have Heart',
     year: 2007,
     bpm: 192,
-    durationSec: 313,
+    durationSec: 94,
     tuning: 'Drop C',
-    signatureMoment: 'Dobradinha relâmpago das raízes hardcore/pop-punk da banda!',
+    stemsFolder: '10 - Fast Forward to 2012',
+    signatureMoment: 'Abertura relâmpago hardcore/pop-punk sem respiro em 192 BPM!',
     waveformSeed: 1111,
     cameras: [
       {
@@ -512,18 +524,52 @@ export const SETLIST: TrackItem[] = [
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Sequência dupla completa do mezanino direito em 09/06/2011',
         durationSec: 313,
+        startOffsetSec: 0,
       },
     ],
     cues: [
       { at: 0.0, label: 'Fast Forward Sprint', primary: '#facc15', secondary: '#ef4444', accent: '#ffffff', intensity: 1.45, strobe: 0.6, mosh: 0.95, blinders: true, fogDensity: 0.032 },
-      { at: 0.42, label: 'Transition', primary: '#38bdf8', secondary: '#a855f7', accent: '#ffffff', intensity: 1.15, strobe: 0.2, mosh: 0.7, blinders: false, fogDensity: 0.03 },
-      { at: 0.62, label: 'You Shouldve Killed Me', primary: '#ec4899', secondary: '#22d3ee', accent: '#fde047', intensity: 1.4, strobe: 0.45, mosh: 0.9, blinders: true, fogDensity: 0.032 },
+      { at: 0.55, label: 'Pit Slam', primary: '#ef4444', secondary: '#ffffff', accent: '#facc15', intensity: 1.55, strobe: 0.85, mosh: 1.0, blinders: true, fogDensity: 0.036 },
     ],
     sections: [
       { name: 'Fast Forward', bars: 8, intensity: 1.0, breakdown: true },
-      { name: 'Transition', bars: 4, intensity: 0.6 },
-      { name: 'Killed Me', bars: 8, intensity: 0.9 },
-      { name: 'Outro Pit', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Outro Pit', bars: 6, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 11,
+    id: 'you-shouldve-killed-me',
+    title: "You Should've Killed Me When You Had the Chance",
+    album: 'For Those Who Have Heart',
+    year: 2007,
+    bpm: 168,
+    durationSec: 214,
+    tuning: 'Drop C',
+    stemsFolder: "11 - You Should've Killed Me When You Had the Chance",
+    signatureMoment: 'Emendada direto de Fast Forward to 2012 — clássico absoluto dos fãs das antigas!',
+    waveformSeed: 1118,
+    cameras: [
+      {
+        id: 'mike-killedme',
+        youtubeId: '-4qoEG0oHR8',
+        localMp4: '/media/mp4/11 - Fast Forward to 2012 - You Shouldve Killed Me.mp4',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Segunda parte da sequência dupla (início em 01:36 no vídeo ao vivo)',
+        durationSec: 313,
+        startOffsetSec: 96,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Anthem Intro', primary: '#38bdf8', secondary: '#a855f7', accent: '#ffffff', intensity: 1.2, strobe: 0.2, mosh: 0.75, blinders: false, fogDensity: 0.03 },
+      { at: 0.45, label: 'Chorus Singalong', primary: '#ec4899', secondary: '#22d3ee', accent: '#fde047', intensity: 1.4, strobe: 0.35, mosh: 0.9, blinders: true, fogDensity: 0.03 },
+      { at: 0.72, label: 'Heavy Breakdown', primary: '#ef4444', secondary: '#ffffff', accent: '#ec4899', intensity: 1.6, strobe: 0.85, mosh: 1.0, blinders: true, fogDensity: 0.038 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.8 },
+      { name: 'Verse', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
     ],
   },
   {
@@ -535,6 +581,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 158,
     durationSec: 224,
     tuning: 'Drop C',
+    stemsFolder: '12 - Monument',
     signatureMoment: 'Iluminação roxa, ciano e magenta inundando o palco enquanto Jeremy aponta pro teto.',
     waveformSeed: 1212,
     cameras: [
@@ -570,6 +617,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 146,
     durationSec: 175,
     tuning: 'Drop C',
+    stemsFolder: '13 - Since U Been Gone',
     signatureMoment: 'O cover mais icônico do pop-punk/metalcore — o Carioca Club vira festa absoluta!',
     waveformSeed: 1313,
     cameras: [
@@ -605,6 +653,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 154,
     durationSec: 237,
     tuning: 'Drop C',
+    stemsFolder: "14 - You Be Tails, I'll Be Sonic",
     signatureMoment: 'Peso cadenciado, feixes ciano e rosa cruzando o teto do Carioca Club.',
     waveformSeed: 1414,
     cameras: [
@@ -647,6 +696,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 132,
     durationSec: 191,
     tuning: 'Drop D',
+    stemsFolder: '15 - Have Faith in Me',
     signatureMoment: 'Clima arrepiante antes do bis — 3 câmeras diferentes da pista registrando o coro do público.',
     waveformSeed: 1515,
     cameras: [
@@ -698,6 +748,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 112,
     durationSec: 271,
     tuning: 'Eb Standard',
+    stemsFolder: '16 - If It Means a Lot to You',
     signatureMoment: 'Violão acústico, celulares e isqueiros iluminando o Carioca Club até a explosão do "LA LA LA" no final!',
     waveformSeed: 1616,
     cameras: [
@@ -756,6 +807,7 @@ export const SETLIST: TrackItem[] = [
     bpm: 176,
     durationSec: 303,
     tuning: 'Drop C',
+    stemsFolder: '17 - The Downfall of Us All',
     signatureMoment: '"DA-DA-DA-DA-DA-DA-DA-DA-DA-DA-DA... LET\'S GO!" — Encerramento histórico da estreia em São Paulo!',
     waveformSeed: 1717,
     cameras: [

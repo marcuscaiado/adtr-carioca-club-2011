@@ -3,14 +3,15 @@ import {
   Camera,
   ChevronDown,
   Columns2,
+  Disc3,
   Flame,
-  HardDrive,
   Info,
   ListMusic,
   Maximize2,
   Minimize2,
   Pause,
   Play,
+  Radio,
   Share2,
   SkipBack,
   SkipForward,
@@ -30,6 +31,7 @@ import {
 } from './data/setlist';
 import { CAMERA_PRESETS, CameraPresetId, CariocaStageScene } from './engine/CariocaStageScene';
 import { LiveAudioEngine } from './engine/LiveAudioEngine';
+import { DEFAULT_REAL_STEMS, RealStemTrack, StemMixerEngine } from './engine/StemMixerEngine';
 import { YouTubeStagePlayer } from './components/YouTubeStagePlayer';
 import { SetlistDrawer } from './components/SetlistDrawer';
 import { InfoModal } from './components/InfoModal';
@@ -41,10 +43,11 @@ function getInitialUrlState() {
   const camParam = params.get('cam') as CameraPresetId | null;
   const compareParam = params.get('compare');
   const viewParam = params.get('view');
+  const audioParam = params.get('audio');
 
   const initialTrack =
     SETLIST.find((t) => t.id === trackParam || String(t.index) === trackParam) ??
-    SETLIST[1]; // Start on "Sticks & Bricks" (epic opening song!)
+    SETLIST[1]; // Start on "01 · Sticks & Bricks"
 
   const validCam = CAMERA_PRESETS.some((c) => c.id === camParam) ? camParam! : 'mezanino';
 
@@ -53,6 +56,7 @@ function getInitialUrlState() {
     cameraPreset: validCam,
     compareMode: compareParam === '1' || compareParam === 'true',
     viewMode: (viewParam === 'rig' ? 'rig' : 'stage') as 'stage' | 'rig',
+    audioSource: (audioParam === 'stems' ? 'stems' : 'live') as 'live' | 'stems',
   };
 }
 
@@ -64,9 +68,11 @@ export function App() {
   const [cameraPreset, setCameraPreset] = useState<CameraPresetId>(initial.cameraPreset);
   const [compareMode, setCompareMode] = useState<boolean>(initial.compareMode);
   const [viewMode, setViewMode] = useState<'stage' | 'rig'>(initial.viewMode);
+  const [audioSource, setAudioSource] = useState<'live' | 'stems'>(initial.audioSource);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
-  const [sourceMode, setSourceMode] = useState<'local-mp4' | 'youtube'>('local-mp4');
+  const [stemStatus, setStemStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [stems, setStems] = useState<RealStemTrack[]>(() => DEFAULT_REAL_STEMS.map((s) => ({ ...s })));
 
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(initial.track.durationSec);
@@ -86,16 +92,18 @@ export function App() {
 
   const stageContainerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CariocaStageScene | null>(null);
-  const audioEngineRef = useRef<LiveAudioEngine | null>(null);
+  const liveAudioRef = useRef<LiveAudioEngine | null>(null);
+  const stemEngineRef = useRef<StemMixerEngine | null>(null);
 
-  if (!audioEngineRef.current) {
-    audioEngineRef.current = new LiveAudioEngine();
-  }
+  if (!liveAudioRef.current) liveAudioRef.current = new LiveAudioEngine();
+  if (!stemEngineRef.current) stemEngineRef.current = new StemMixerEngine();
 
   const activeFanCam = currentTrack.cameras[selectedCameraIdx] ?? currentTrack.cameras[0];
   const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const activeCue = useMemo(() => getCueAtProgress(currentTrack, progress), [currentTrack, progress]);
   const waveformBars = useMemo(() => generateWaveformBars(currentTrack.waveformSeed, 48), [currentTrack.waveformSeed]);
+  const hasStems = Boolean(currentTrack.stemsFolder);
+  const effectiveAudioSource: 'live' | 'stems' = audioSource === 'stems' && hasStems ? 'stems' : 'live';
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -113,52 +121,6 @@ export function App() {
       sceneRef.current = null;
     };
   }, []);
-
-  // Keep LiveAudioEngine alive across React 18 StrictMode double-effect mounts (prevents closed AudioContext lock)
-
-  // Automatically fly 3D camera into the active fan's perspective whenever Compare + Sync POV is on
-  useEffect(() => {
-    if (compareMode && syncFanPov) {
-      setCameraPreset(inferFanStagePreset(activeFanCam));
-    }
-  }, [compareMode, syncFanPov, activeFanCam]);
-
-  // Push live state + real-time Web Audio FFT sampler to Three.js scene
-  useEffect(() => {
-    const useFanExactView = compareMode && syncFanPov && cameraPreset !== 'orbit';
-    const engine = audioEngineRef.current;
-    sceneRef.current?.updateState({
-      isPlaying: isPlaying || !hasInteracted,
-      bpm: currentTrack.bpm,
-      cue: activeCue,
-      crowdAnimated,
-      cameraPreset,
-      customCameraView: useFanExactView ? getRealLifeFanView(activeFanCam) : null,
-      audioSampler: engine ? () => engine.sampleLevels() : null,
-    });
-  }, [
-    isPlaying,
-    hasInteracted,
-    currentTrack.bpm,
-    activeCue,
-    crowdAnimated,
-    cameraPreset,
-    compareMode,
-    syncFanPov,
-    activeFanCam,
-  ]);
-
-  // Sync URL query params silently for instant sharing
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('track', currentTrack.id);
-    url.searchParams.set('cam', cameraPreset);
-    if (compareMode) url.searchParams.set('compare', '1');
-    else url.searchParams.delete('compare');
-    if (viewMode === 'rig') url.searchParams.set('view', 'rig');
-    else url.searchParams.delete('view');
-    window.history.replaceState({}, '', url.toString());
-  }, [currentTrack.id, cameraPreset, compareMode, viewMode]);
 
   const handleSelectTrack = useCallback((track: TrackItem, autoPlay = true) => {
     setCurrentTrack(track);
@@ -182,8 +144,105 @@ export function App() {
     handleSelectTrack(next, true);
   }, [currentTrack.id, handleSelectTrack]);
 
+  // Wire StemMixerEngine callbacks
+  useEffect(() => {
+    const engine = stemEngineRef.current;
+    if (!engine) return;
+    engine.setCallbacks({
+      onTimeUpdate: (cur, dur) => {
+        if (effectiveAudioSource === 'stems') {
+          setCurrentTime(cur);
+          if (dur > 0) setDuration(dur);
+        }
+      },
+      onEnded: () => {
+        if (effectiveAudioSource === 'stems') {
+          handleNextTrack();
+        }
+      },
+      onStatusChange: (st) => setStemStatus(st),
+    });
+  }, [effectiveAudioSource, handleNextTrack]);
+
+  // Sync StemMixerEngine track loading, play/pause, mix, volume, speed
+  useEffect(() => {
+    const engine = stemEngineRef.current;
+    if (!engine) return;
+    engine.updateStems(stems);
+  }, [stems]);
+
+  useEffect(() => {
+    const engine = stemEngineRef.current;
+    if (!engine) return;
+    engine.setMasterVolume(volume, muted);
+    engine.setPlaybackRate(playbackRate);
+  }, [volume, muted, playbackRate]);
+
+  useEffect(() => {
+    const engine = stemEngineRef.current;
+    if (!engine) return;
+    if (effectiveAudioSource === 'stems' && currentTrack.stemsFolder) {
+      engine.loadTrack(currentTrack.stemsFolder, isPlaying);
+      if (isPlaying) void engine.play();
+      else engine.pause();
+    } else {
+      engine.pause();
+    }
+  }, [effectiveAudioSource, currentTrack.stemsFolder, isPlaying]);
+
+  // Automatically fly 3D camera into the active fan's perspective whenever Compare + Sync POV is on
+  useEffect(() => {
+    if (compareMode && syncFanPov) {
+      setCameraPreset(inferFanStagePreset(activeFanCam));
+    }
+  }, [compareMode, syncFanPov, activeFanCam]);
+
+  // Push live state + real-time FFT sampler (from either real MP4 live recording OR real 6-stem studio mix!) to 3D scene
+  useEffect(() => {
+    const useFanExactView = compareMode && syncFanPov && cameraPreset !== 'orbit';
+    const liveEngine = liveAudioRef.current;
+    const stemEngine = stemEngineRef.current;
+    sceneRef.current?.updateState({
+      isPlaying: isPlaying || !hasInteracted,
+      bpm: currentTrack.bpm,
+      cue: activeCue,
+      crowdAnimated,
+      cameraPreset,
+      customCameraView: useFanExactView ? getRealLifeFanView(activeFanCam) : null,
+      audioSampler: () =>
+        effectiveAudioSource === 'stems'
+          ? (stemEngine?.sampleLevels() ?? { bass: 0, mid: 0, high: 0, overall: 0 })
+          : (liveEngine?.sampleLevels() ?? { bass: 0, mid: 0, high: 0, overall: 0 }),
+    });
+  }, [
+    isPlaying,
+    hasInteracted,
+    currentTrack.bpm,
+    activeCue,
+    crowdAnimated,
+    cameraPreset,
+    compareMode,
+    syncFanPov,
+    activeFanCam,
+    effectiveAudioSource,
+  ]);
+
+  // Sync URL query params silently for instant sharing
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('track', currentTrack.id);
+    url.searchParams.set('cam', cameraPreset);
+    if (compareMode) url.searchParams.set('compare', '1');
+    else url.searchParams.delete('compare');
+    if (viewMode === 'rig') url.searchParams.set('view', 'rig');
+    else url.searchParams.delete('view');
+    if (effectiveAudioSource === 'stems') url.searchParams.set('audio', 'stems');
+    else url.searchParams.delete('audio');
+    window.history.replaceState({}, '', url.toString());
+  }, [currentTrack.id, cameraPreset, compareMode, viewMode, effectiveAudioSource]);
+
   const handleTogglePlay = useCallback(() => {
-    audioEngineRef.current?.resume();
+    liveAudioRef.current?.resume();
     setHasInteracted(true);
     setIsPlaying((p) => !p);
   }, []);
@@ -193,11 +252,17 @@ export function App() {
     if (dur > 0) setDuration(dur);
   }, []);
 
-  const handleSeek = useCallback((targetSec: number) => {
-    setCurrentTime(targetSec);
-    setSeekRequest({ time: targetSec, seq: Date.now() });
-    setHasInteracted(true);
-  }, []);
+  const handleSeek = useCallback(
+    (targetSec: number) => {
+      setCurrentTime(targetSec);
+      setHasInteracted(true);
+      if (effectiveAudioSource === 'stems') {
+        stemEngineRef.current?.seek(targetSec);
+      }
+      setSeekRequest({ time: targetSec, seq: Date.now() });
+    },
+    [effectiveAudioSource],
+  );
 
   const handleWaveformSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -218,7 +283,7 @@ export function App() {
         return;
       }
     } catch {
-      // User canceled share sheet, fall through to clipboard
+      // Fall through to clipboard
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -255,7 +320,10 @@ export function App() {
         handlePrevTrack();
       } else if (viewMode === 'stage' && e.key >= '1' && e.key <= '6') {
         const preset = CAMERA_PRESETS[Number(e.key) - 1];
-        if (preset) setCameraPreset(preset.id);
+        if (preset) {
+          setCameraPreset(preset.id);
+          setSyncFanPov(false);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -310,8 +378,14 @@ export function App() {
           <button
             type="button"
             className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
-            onClick={() => setViewMode((v) => (v === 'rig' ? 'stage' : 'rig'))}
-            title="Abrir mesa de som & EQ ao vivo sobre a gravação real de 09/06/2011"
+            onClick={() => {
+              const next = viewMode === 'rig' ? 'stage' : 'rig';
+              setViewMode(next);
+              if (next === 'rig' && hasStems) {
+                setAudioSource('stems');
+              }
+            }}
+            title="Abrir estúdio real de 6 stems (Vocais, Guitarra, Baixo, Bateria, Piano, Synths)"
           >
             <Sliders size={15} /> Inside the Pit
           </button>
@@ -386,11 +460,12 @@ export function App() {
           camera={activeFanCam}
           compareMode={compareMode}
           isPlaying={isPlaying}
+          audioSource={effectiveAudioSource}
           volume={volume}
           muted={muted}
           playbackRate={playbackRate}
           seekRequest={seekRequest}
-          audioEngine={audioEngineRef.current}
+          audioEngine={liveAudioRef.current}
           selectedCameraIndex={selectedCameraIdx}
           onSelectCamera={(idx) => {
             setSelectedCameraIdx(idx);
@@ -402,10 +477,11 @@ export function App() {
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleNextTrack}
           onPlayStateSync={(playing) => {
-            setIsPlaying(playing);
-            if (playing) setHasInteracted(true);
+            if (effectiveAudioSource === 'live') {
+              setIsPlaying(playing);
+              if (playing) setHasInteracted(true);
+            }
           }}
-          onSourceModeChange={setSourceMode}
         />
 
         <div className="stage-3d-pane">
@@ -427,11 +503,11 @@ export function App() {
                 textAlign: 'center',
                 padding: '22px 28px',
                 borderRadius: 20,
-                background: 'rgba(8, 9, 13, 0.76)',
+                background: 'rgba(8, 9, 13, 0.78)',
                 backdropFilter: 'blur(16px)',
                 border: '1px solid rgba(255,255,255,0.16)',
                 boxShadow: '0 24px 80px rgba(0,0,0,0.75)',
-                maxWidth: 430,
+                maxWidth: 460,
               }}
             >
               <div
@@ -449,35 +525,38 @@ export function App() {
                 A Day to Remember ao vivo no Carioca Club
               </div>
               <p style={{ fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.5 }}>
-                17 faixas reais preservadas de 09/06/2011 com palco 3D calibrado à perspectiva real dos fãs e
-                iluminação reativa ao áudio original.
+                Alterne em tempo real entre a <strong>gravação original de 09/06/2011</strong> e os{' '}
+                <strong>6 stems reais de estúdio</strong> (Vocais, Guitarra, Baixo, Bateria, Piano e Synths) sobre o
+                palco 3D do Carioca Club.
               </p>
-              <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button
                   type="button"
                   className="pill-btn accent-active"
-                  style={{ height: 42, padding: '0 22px', fontSize: 14, fontWeight: 600 }}
+                  style={{ height: 40, padding: '0 18px', fontSize: 13, fontWeight: 600 }}
                   onClick={() => {
-                    audioEngineRef.current?.resume();
+                    liveAudioRef.current?.resume();
+                    setAudioSource('live');
+                    setCompareMode(true);
                     setHasInteracted(true);
                     setIsPlaying(true);
                     sceneRef.current?.triggerStrobeBurst();
                   }}
                 >
-                  <Play size={16} fill="currentColor" /> Iniciar Show (Ao Vivo 2011)
+                  <Columns2 size={15} /> Ao Vivo 2011 + Compare
                 </button>
                 <button
                   type="button"
                   className="pill-btn"
-                  style={{ height: 42 }}
+                  style={{ height: 40, padding: '0 16px', fontSize: 13 }}
                   onClick={() => {
-                    audioEngineRef.current?.resume();
-                    setCompareMode(true);
+                    setAudioSource('stems');
                     setHasInteracted(true);
                     setIsPlaying(true);
+                    sceneRef.current?.triggerStrobeBurst();
                   }}
                 >
-                  <Columns2 size={15} /> Abrir com Compare
+                  <Disc3 size={15} /> Ouvir em Estúdio (Stems)
                 </button>
               </div>
             </div>
@@ -532,17 +611,24 @@ export function App() {
         </div>
       </main>
 
-      {/* Inside the Pit — Real Live Audio Console & Frequency Isolator */}
-      {viewMode === 'rig' && audioEngineRef.current && (
+      {/* Inside the Pit — Real 6-Stem Studio DAW */}
+      {viewMode === 'rig' && stemEngineRef.current && (
         <StageRigStudio
           track={currentTrack}
-          audioEngine={audioEngineRef.current}
+          stemEngine={stemEngineRef.current}
+          stems={stems}
+          onChangeStems={setStems}
+          audioSource={effectiveAudioSource}
+          onChangeAudioSource={(src) => {
+            setAudioSource(src);
+            setHasInteracted(true);
+          }}
+          stemStatus={stemStatus}
           isPlaying={isPlaying}
           currentTime={currentTime}
           duration={duration}
           volume={volume}
           playbackRate={playbackRate}
-          sourceMode={sourceMode}
           onTogglePlay={handleTogglePlay}
           onSeek={handleSeek}
           onVolumeChange={setVolume}
@@ -577,9 +663,9 @@ export function App() {
             </div>
             <div className="track-sub">
               <span className="track-num">
-                {String(currentTrack.index).padStart(2, '0')} / {SETLIST.length}
+                {String(currentTrack.index).padStart(2, '0')} / {SETLIST.length - 1}
               </span>
-              <span>Carioca Club · 09/06/2011</span>
+              <span>{effectiveAudioSource === 'stems' ? 'Estúdio · 6 Stems' : 'Carioca Club · 09/06/2011'}</span>
             </div>
           </div>
 
@@ -611,27 +697,31 @@ export function App() {
           </div>
 
           <div className="transport-right">
-            <span
-              className="cam-chip active"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10.5,
-                cursor: 'default',
-                background: sourceMode === 'local-mp4' ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.18)',
-                borderColor: sourceMode === 'local-mp4' ? 'rgba(52,211,153,0.45)' : 'rgba(239,68,68,0.5)',
-                color: sourceMode === 'local-mp4' ? '#6ee7b7' : '#fca5a5',
-              }}
-              title={
-                sourceMode === 'local-mp4'
-                  ? 'Tocando arquivo MP4 preservado localmente com iluminação reativa ao áudio original'
-                  : 'Tocando câmera alternativa direto do YouTube'
-              }
+            <div
+              className="audio-source-toggle"
+              title="Alternar entre a gravação real ao vivo no Carioca Club (2011) e os 6 stems reais de estúdio"
             >
-              <HardDrive size={11} /> {sourceMode === 'local-mp4' ? 'MP4 2011' : 'YouTube'}
-            </span>
+              <button
+                type="button"
+                className={`source-btn ${effectiveAudioSource === 'live' ? 'active' : ''}`}
+                onClick={() => setAudioSource('live')}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <Radio size={11} /> Ao Vivo
+              </button>
+              <button
+                type="button"
+                className={`source-btn ${effectiveAudioSource === 'stems' ? 'synth-active' : ''}`}
+                disabled={!hasStems}
+                onClick={() => {
+                  setAudioSource('stems');
+                  setHasInteracted(true);
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: hasStems ? 1 : 0.4 }}
+              >
+                <Disc3 size={11} /> Estúdio
+              </button>
+            </div>
 
             <button
               type="button"

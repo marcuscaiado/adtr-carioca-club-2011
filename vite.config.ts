@@ -4,10 +4,12 @@ import type { Plugin, ViteDevServer, PreviewServer } from 'vite'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-function serveLocalMediaPlugin(): Plugin {
-  const attachMiddleware = (server: ViteDevServer | PreviewServer) => {
-    const mediaRoot = path.resolve(process.cwd(), 'media')
-    server.middlewares.use('/media', (req, res, next) => {
+const STEMS_ROOT = 'C:\\Users\\Marcus\\Music\\A Day To Remember - Stems'
+
+function createRangeMiddleware(mountPath: string, rootDir: string) {
+  return (server: ViteDevServer | PreviewServer) => {
+    const resolvedRoot = path.resolve(rootDir)
+    server.middlewares.use(mountPath, (req, res, next) => {
       const rawUrl = (req.url || '').split('?')[0]
       let decoded = rawUrl
       try {
@@ -16,8 +18,8 @@ function serveLocalMediaPlugin(): Plugin {
         return next()
       }
       const rel = decoded.replace(/^\/+/, '')
-      const fullPath = path.resolve(mediaRoot, rel)
-      if (!fullPath.startsWith(mediaRoot) || !fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+      const fullPath = path.resolve(resolvedRoot, rel)
+      if (!fullPath.startsWith(resolvedRoot) || !fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
         res.statusCode = 404
         res.end('Not Found')
         return
@@ -26,7 +28,13 @@ function serveLocalMediaPlugin(): Plugin {
       const stat = fs.statSync(fullPath)
       const ext = path.extname(fullPath).toLowerCase()
       const contentType =
-        ext === '.mp4' ? 'video/mp4' : ext === '.mp3' ? 'audio/mpeg' : 'application/octet-stream'
+        ext === '.mp4'
+          ? 'video/mp4'
+          : ext === '.mp3'
+            ? 'audio/mpeg'
+            : ext === '.wav'
+              ? 'audio/wav'
+              : 'application/octet-stream'
 
       const range = req.headers.range
       if (range) {
@@ -57,16 +65,26 @@ function serveLocalMediaPlugin(): Plugin {
       fs.createReadStream(fullPath).pipe(res)
     })
   }
+}
 
+function serveLocalMediaAndStemsPlugin(): Plugin {
+  const mediaMount = createRangeMiddleware('/media', path.resolve(process.cwd(), 'media'))
+  const stemsMount = createRangeMiddleware('/stems', STEMS_ROOT)
   return {
-    name: 'serve-local-media',
-    configureServer: attachMiddleware,
-    configurePreviewServer: attachMiddleware,
+    name: 'serve-local-media-and-stems',
+    configureServer(server) {
+      mediaMount(server)
+      stemsMount(server)
+    },
+    configurePreviewServer(server) {
+      mediaMount(server)
+      stemsMount(server)
+    },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), serveLocalMediaPlugin()],
+  plugins: [react(), serveLocalMediaAndStemsPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
