@@ -33,6 +33,7 @@ import { CAMERA_PRESETS, CameraPresetId, CariocaStageScene } from './engine/Cari
 import { LiveAudioEngine } from './engine/LiveAudioEngine';
 import { DEFAULT_REAL_STEMS, RealStemTrack, StemMixerEngine } from './engine/StemMixerEngine';
 import { YouTubeStagePlayer } from './components/YouTubeStagePlayer';
+import { StudioAudioPlayer } from './components/StudioAudioPlayer';
 import { SetlistDrawer } from './components/SetlistDrawer';
 import { InfoModal } from './components/InfoModal';
 import { StageRigStudio } from './components/StageRigStudio';
@@ -113,8 +114,11 @@ export function App() {
     () => typeof document !== 'undefined' && Boolean(document.documentElement?.requestFullscreen),
     [],
   );
-  const hasStems = isLocalHost && Boolean(currentTrack.stemsFolder);
-  const effectiveAudioSource: 'live' | 'stems' = audioSource === 'stems' && hasStems ? 'stems' : 'live';
+  const hasLocalStems = isLocalHost && Boolean(currentTrack.stemsFolder);
+  const hasStudioOption = hasLocalStems || Boolean(currentTrack.studioYoutubeId);
+  const effectiveAudioSource: 'live' | 'stems' = audioSource === 'stems' && hasStudioOption ? 'stems' : 'live';
+  const useLocalStemsEngine = effectiveAudioSource === 'stems' && hasLocalStems;
+  const useRemoteStudioPlayer = effectiveAudioSource === 'stems' && !hasLocalStems && Boolean(currentTrack.studioYoutubeId);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -155,25 +159,25 @@ export function App() {
     handleSelectTrack(next, true);
   }, [currentTrack.id, handleSelectTrack]);
 
-  // Wire StemMixerEngine callbacks
+  // Wire StemMixerEngine callbacks (only active when running local 6-stem engine)
   useEffect(() => {
     const engine = stemEngineRef.current;
     if (!engine) return;
     engine.setCallbacks({
       onTimeUpdate: (cur, dur) => {
-        if (effectiveAudioSource === 'stems') {
+        if (useLocalStemsEngine) {
           setCurrentTime(cur);
           if (dur > 0) setDuration(dur);
         }
       },
       onEnded: () => {
-        if (effectiveAudioSource === 'stems') {
+        if (useLocalStemsEngine) {
           handleNextTrack();
         }
       },
       onStatusChange: (st) => setStemStatus(st),
     });
-  }, [effectiveAudioSource, handleNextTrack]);
+  }, [useLocalStemsEngine, handleNextTrack]);
 
   // Sync StemMixerEngine track loading, play/pause, mix, volume, speed
   useEffect(() => {
@@ -192,14 +196,14 @@ export function App() {
   useEffect(() => {
     const engine = stemEngineRef.current;
     if (!engine) return;
-    if (effectiveAudioSource === 'stems' && currentTrack.stemsFolder) {
+    if (useLocalStemsEngine && currentTrack.stemsFolder) {
       engine.loadTrack(currentTrack.stemsFolder, isPlaying);
       if (isPlaying) void engine.play();
       else engine.pause();
     } else {
       engine.pause();
     }
-  }, [effectiveAudioSource, currentTrack.stemsFolder, isPlaying]);
+  }, [useLocalStemsEngine, currentTrack.stemsFolder, isPlaying]);
 
   // Automatically fly 3D camera into the active fan's perspective whenever Compare + Sync POV is on
   useEffect(() => {
@@ -221,7 +225,7 @@ export function App() {
       cameraPreset,
       customCameraView: useFanExactView ? getRealLifeFanView(activeFanCam) : null,
       audioSampler: () =>
-        effectiveAudioSource === 'stems'
+        useLocalStemsEngine
           ? (stemEngine?.sampleLevels() ?? { bass: 0, mid: 0, high: 0, overall: 0 })
           : (liveEngine?.sampleLevels() ?? { bass: 0, mid: 0, high: 0, overall: 0 }),
     });
@@ -235,7 +239,7 @@ export function App() {
     compareMode,
     syncFanPov,
     activeFanCam,
-    effectiveAudioSource,
+    useLocalStemsEngine,
   ]);
 
   // Sync URL query params silently for instant sharing
@@ -267,12 +271,12 @@ export function App() {
     (targetSec: number) => {
       setCurrentTime(targetSec);
       setHasInteracted(true);
-      if (effectiveAudioSource === 'stems') {
+      if (useLocalStemsEngine) {
         stemEngineRef.current?.seek(targetSec);
       }
       setSeekRequest({ time: targetSec, seq: Date.now() });
     },
-    [effectiveAudioSource],
+    [useLocalStemsEngine],
   );
 
   const handleWaveformSeek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -386,14 +390,14 @@ export function App() {
             </button>
           )}
 
-          {hasStems && (
+          {hasLocalStems && (
             <button
               type="button"
               className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
               onClick={() => {
                 const next = viewMode === 'rig' ? 'stage' : 'rig';
                 setViewMode(next);
-                if (next === 'rig' && hasStems) {
+                if (next === 'rig' && hasLocalStems) {
                   setAudioSource('stems');
                 }
               }}
@@ -497,6 +501,23 @@ export function App() {
           }}
         />
 
+        <StudioAudioPlayer
+          studioYoutubeId={currentTrack.studioYoutubeId}
+          active={useRemoteStudioPlayer}
+          isPlaying={isPlaying}
+          volume={volume}
+          muted={muted}
+          seekRequest={seekRequest}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={handleNextTrack}
+          onPlayStateSync={(playing) => {
+            if (useRemoteStudioPlayer) {
+              setIsPlaying(playing);
+              if (playing) setHasInteracted(true);
+            }
+          }}
+        />
+
         <div className="stage-3d-pane">
           <div ref={stageContainerRef} style={{ width: '100%', height: '100%' }} />
 
@@ -538,18 +559,9 @@ export function App() {
                 A Day to Remember ao vivo no Carioca Club
               </div>
               <p style={{ fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.5 }}>
-                {hasStems ? (
-                  <>
-                    Alterne em tempo real entre a <strong>gravação original de 09/06/2011</strong> e os{' '}
-                    <strong>6 stems reais de estúdio</strong> (Vocais, Guitarra, Baixo, Bateria, Piano e Synths) sobre o
-                    palco 3D do Carioca Club.
-                  </>
-                ) : (
-                  <>
-                    Palco 3D do Carioca Club calibrado à perspectiva real das filmagens de fãs de{' '}
-                    <strong>09/06/2011</strong> — com 17 faixas e modo Compare multi-câmera.
-                  </>
-                )}
+                Alterne em tempo real entre a <strong>gravação original de 09/06/2011</strong> e o{' '}
+                <strong>{hasLocalStems ? 'áudio de estúdio em 6 stems reais' : 'áudio oficial de estúdio'}</strong> sobre o
+                palco 3D do Carioca Club.
               </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button
@@ -567,7 +579,7 @@ export function App() {
                 >
                   <Columns2 size={15} /> Ao Vivo 2011 + Compare
                 </button>
-                {hasStems ? (
+                {hasStudioOption && (
                   <button
                     type="button"
                     className="pill-btn"
@@ -579,23 +591,7 @@ export function App() {
                       sceneRef.current?.triggerStrobeBurst();
                     }}
                   >
-                    <Disc3 size={15} /> Ouvir em Estúdio (Stems)
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="pill-btn"
-                    style={{ height: 40, padding: '0 16px', fontSize: 13 }}
-                    onClick={() => {
-                      liveAudioRef.current?.resume();
-                      setAudioSource('live');
-                      setCompareMode(false);
-                      setHasInteracted(true);
-                      setIsPlaying(true);
-                      sceneRef.current?.triggerStrobeBurst();
-                    }}
-                  >
-                    <Play size={15} fill="currentColor" /> Só Palco 3D
+                    <Disc3 size={15} /> {hasLocalStems ? 'Ouvir em Estúdio (6 Stems)' : 'Ouvir em Estúdio'}
                   </button>
                 )}
               </div>
@@ -702,7 +698,13 @@ export function App() {
               <span className="track-num">
                 {String(currentTrack.index).padStart(2, '0')} / {SETLIST.length - 1}
               </span>
-              <span>{effectiveAudioSource === 'stems' ? 'Estúdio · 6 Stems' : 'Carioca Club · 09/06/2011'}</span>
+              <span>
+                {effectiveAudioSource === 'stems'
+                  ? hasLocalStems
+                    ? 'Estúdio · 6 Stems'
+                    : 'Áudio Oficial de Estúdio'
+                  : 'Carioca Club · 09/06/2011'}
+              </span>
             </div>
           </div>
 
@@ -734,10 +736,14 @@ export function App() {
           </div>
 
           <div className="transport-right">
-            {hasStems && (
+            {hasStudioOption && (
               <div
                 className="audio-source-toggle"
-                title="Alternar entre a gravação real ao vivo no Carioca Club (2011) e os 6 stems reais de estúdio"
+                title={
+                  hasLocalStems
+                    ? 'Alternar entre a gravação real ao vivo (2011) e os 6 stems reais de estúdio'
+                    : 'Alternar entre a gravação ao vivo do Carioca Club (2011) e o áudio oficial de estúdio'
+                }
               >
                 <button
                   type="button"

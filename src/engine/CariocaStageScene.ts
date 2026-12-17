@@ -1137,15 +1137,18 @@ export class CariocaStageScene {
     this.crowdSilhouetteMesh.instanceMatrix.needsUpdate = true;
     this.crowdHandMesh.instanceMatrix.needsUpdate = true;
 
-    // 2011 Phone / Digital Camera screens (turns warm golden lighter-style on acoustic!)
+    // 2011 Phone / Digital Camera screens (turns warm golden lighter-style on acoustic, cleared near camera lens!)
     const warmCol = new THREE.Color('#fde68a');
     for (let i = 0; i < this.phoneCount; i++) {
       const p = this.phoneSeeds[i];
       const swayX = Math.sin(this.elapsed * 1.7 + p.phase) * (isAcoustic ? 0.25 : 0.08);
       const bobY = Math.sin(beatPhase * 0.5 + p.phase) * (isAcoustic ? 0.05 : 0.12 * moshAmt);
-      this.dummy.position.set(p.x + swayX, p.y + bobY, p.z);
+      const px = p.x + swayX;
+      const pz = p.z;
+      const distPhoneToCam = Math.hypot(px - this.camPos.x, pz - this.camPos.z);
+      const sc = distPhoneToCam < 2.6 ? 0 : isAcoustic ? 1.15 : 0.82;
+      this.dummy.position.set(px, p.y + bobY, pz);
       this.dummy.rotation.set(0, 0, swayX * 0.4);
-      const sc = isAcoustic ? 1.25 : 0.92;
       this.dummy.scale.set(sc, sc, sc);
       this.dummy.updateMatrix();
       this.phoneScreenMesh.setMatrixAt(i, this.dummy.matrix);

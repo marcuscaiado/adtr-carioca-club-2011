@@ -97,6 +97,8 @@ export interface TrackItem {
   signatureMoment: string;
   /** Folder name inside the configured ADTR_STEMS_DIR (e.g. "01 - Sticks & Bricks") */
   stemsFolder?: string;
+  /** Official YouTube Studio Audio ID so Estúdio mode works everywhere on GitHub Pages too */
+  studioYoutubeId?: string;
   cameras: FanCamera[];
   cues: LightingCue[];
   sections: SongSection[];
@@ -167,6 +169,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 259,
     tuning: 'Drop C',
     stemsFolder: '01 - Sticks & Bricks',
+    studioYoutubeId: 'gvKqESevuck',
     signatureMoment: 'Abertura explosiva! O Carioca Club inteiro sai do chão no primeiro breakdown.',
     waveformSeed: 202,
     cameras: [
@@ -212,6 +215,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 173,
     tuning: 'Drop C',
     stemsFolder: '02 - The Danger in Starting a Fire',
+    studioYoutubeId: '4RtpvN42zM8',
     signatureMoment: 'Feixes verde-ácido e amarelo dourado cortam a fumaça enquanto Kevin detona na regata #12.',
     waveformSeed: 303,
     cameras: [
@@ -255,6 +259,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 204,
     tuning: 'Drop C',
     stemsFolder: '03 - A Shot in the Dark',
+    studioYoutubeId: 'QBfdMJ6dJwI',
     signatureMoment: 'Emendada sem respiro! Guitarras rápidas e estrobo frio no meio da pista.',
     waveformSeed: 404,
     cameras: [
@@ -290,6 +295,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 223,
     tuning: 'Drop C',
     stemsFolder: '04 - My Life for Hire',
+    studioYoutubeId: 'gU-SYyXBsy4',
     signatureMoment: 'Refrão gritado em uníssono pelo Carioca Club lotado + breakdown pesadíssimo no meio.',
     waveformSeed: 505,
     cameras: [
@@ -326,6 +332,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 178,
     tuning: 'Drop C',
     stemsFolder: "05 - I'm Made of Wax, Larry, What Are You Made Of",
+    studioYoutubeId: 'Uo6vXFrHttw',
     signatureMoment: '"EVERYBODY\'S OUT TO GET ME!" — Pista inteira pulando sincronizada.',
     waveformSeed: 606,
     cameras: [
@@ -361,6 +368,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 182,
     tuning: 'Drop C',
     stemsFolder: '06 - All Signs Point to Lauderdale',
+    studioYoutubeId: 'AcRcLE4PjLk',
     signatureMoment: 'Energia pop-punk pura! "I hate this town, it\'s so washed up!" com o público inteiro de braços pro alto.',
     waveformSeed: 707,
     cameras: [
@@ -397,6 +405,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 194,
     tuning: 'Drop C',
     stemsFolder: '07 - All I Want',
+    studioYoutubeId: '_f2dyHGwlfs',
     signatureMoment: 'Single principal da turnê! Crowdsurfing sem parar em direção à grade.',
     waveformSeed: 808,
     cameras: [
@@ -433,6 +442,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 213,
     tuning: 'Drop C',
     stemsFolder: "08 - Mr. Highway's Thinking About the End",
+    studioYoutubeId: 'HYYO2adk9fw',
     signatureMoment: '"DISRESPECT YOUR SURROUNDINGS!" — O momento mais caótico da noite no Carioca Club.',
     waveformSeed: 909,
     cameras: [
@@ -470,6 +480,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 137,
     tuning: 'Drop B',
     stemsFolder: '09 - 2nd Sucks',
+    studioYoutubeId: '0-P_sa1Lw3s',
     signatureMoment: '"FIGHT!" — Peso extremo em Drop B com circle pit gigante abrindo no meio do Carioca Club.',
     waveformSeed: 1010,
     cameras: [
@@ -513,6 +524,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 94,
     tuning: 'Drop C',
     stemsFolder: '10 - Fast Forward to 2012',
+    studioYoutubeId: 'pjaOaK-hask',
     signatureMoment: 'Abertura relâmpago hardcore/pop-punk sem respiro em 192 BPM!',
     waveformSeed: 1111,
     cameras: [
@@ -546,6 +558,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 214,
     tuning: 'Drop C',
     stemsFolder: "11 - You Should've Killed Me When You Had the Chance",
+    studioYoutubeId: 'tkJQzFNT8II',
     signatureMoment: 'Emendada direto de Fast Forward to 2012 — clássico absoluto dos fãs das antigas!',
     waveformSeed: 1118,
     cameras: [
@@ -582,6 +595,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 224,
     tuning: 'Drop C',
     stemsFolder: '12 - Monument',
+    studioYoutubeId: 'x9cpkTIJEpE',
     signatureMoment: 'Iluminação roxa, ciano e magenta inundando o palco enquanto Jeremy aponta pro teto.',
     waveformSeed: 1212,
     cameras: [
@@ -618,6 +632,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 175,
     tuning: 'Drop C',
     stemsFolder: '13 - Since U Been Gone',
+    studioYoutubeId: 'Gy4Uq86QbaE',
     signatureMoment: 'O cover mais icônico do pop-punk/metalcore — o Carioca Club vira festa absoluta!',
     waveformSeed: 1313,
     cameras: [
@@ -654,6 +669,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 237,
     tuning: 'Drop C',
     stemsFolder: "14 - You Be Tails, I'll Be Sonic",
+    studioYoutubeId: '7HAaPtJfHJ8',
     signatureMoment: 'Peso cadenciado, feixes ciano e rosa cruzando o teto do Carioca Club.',
     waveformSeed: 1414,
     cameras: [
@@ -697,6 +713,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 191,
     tuning: 'Drop D',
     stemsFolder: '15 - Have Faith in Me',
+    studioYoutubeId: 'NxDPh-dm20E',
     signatureMoment: 'Clima arrepiante antes do bis — 3 câmeras diferentes da pista registrando o coro do público.',
     waveformSeed: 1515,
     cameras: [
@@ -749,6 +766,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 271,
     tuning: 'Eb Standard',
     stemsFolder: '16 - If It Means a Lot to You',
+    studioYoutubeId: 'MrY-XZ45Rfk',
     signatureMoment: 'Violão acústico, celulares e isqueiros iluminando o Carioca Club até a explosão do "LA LA LA" no final!',
     waveformSeed: 1616,
     cameras: [
@@ -808,6 +826,7 @@ export const SETLIST: TrackItem[] = [
     durationSec: 303,
     tuning: 'Drop C',
     stemsFolder: '17 - The Downfall of Us All',
+    studioYoutubeId: '40fyNrMtvx4',
     signatureMoment: '"DA-DA-DA-DA-DA-DA-DA-DA-DA-DA-DA... LET\'S GO!" — Encerramento histórico da estreia em São Paulo!',
     waveformSeed: 1717,
     cameras: [
