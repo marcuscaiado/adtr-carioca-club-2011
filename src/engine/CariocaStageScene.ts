@@ -195,6 +195,11 @@ export class CariocaStageScene {
   private orbitRadius = 14.2;
   private isDragging = false;
   private lastPointer = { x: 0, y: 0 };
+  private activeTouches = new Map<number, { x: number; y: number }>();
+  private lastPinchDist = 0;
+  private isMobilePerf = false;
+  private isPageVisible = true;
+  private cleanupListeners: (() => void)[] = [];
 
   // Dynamic rig references
   private beams: BeamRig[] = [];
@@ -234,18 +239,51 @@ export class CariocaStageScene {
     this.camera = new THREE.PerspectiveCamera(54, w / h, 0.1, 90);
     this.camera.position.copy(this.camPos);
 
+    this.isMobilePerf =
+      window.matchMedia('(max-width: 768px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
+
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
+      antialias: !this.isMobilePerf,
+      powerPreference: this.isMobilePerf ? 'default' : 'high-performance',
       alpha: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobilePerf ? 1.5 : 2));
     this.renderer.setSize(w, h);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = !this.isMobilePerf;
+    if (!this.isMobilePerf) {
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.18;
+    this.renderer.domElement.style.touchAction = 'none';
+    this.renderer.domElement.style.display = 'block';
     container.appendChild(this.renderer.domElement);
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    };
+    const onContextRestored = () => {
+      if (this.rafId === null) this.animate();
+    };
+    const onVisibility = () => {
+      this.isPageVisible = document.visibilityState !== 'hidden';
+      if (this.isPageVisible) {
+        this.clock.getDelta(); // reset dt spike after tab switch
+      }
+    };
+    this.renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    this.renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+    document.addEventListener('visibilitychange', onVisibility);
+    this.cleanupListeners.push(() => {
+      this.renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      this.renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      document.removeEventListener('visibilitychange', onVisibility);
+    });
 
     this.buildVenue();
     this.buildStageAndTruss();
@@ -287,12 +325,8 @@ export class CariocaStageScene {
     const dom = this.renderer.domElement;
     dom.style.cursor = 'grab';
 
-    const onDown = (e: PointerEvent) => {
-      this.isDragging = true;
-      this.lastPointer = { x: e.clientX, y: e.clientY };
-      dom.style.cursor = 'grabbing';
+    const syncOrbitFromCamera = () => {
       if (this.state.cameraPreset !== 'orbit') {
-        // Compute current orbit angles from camera position relative to target
         const offset = this.camPos.clone().sub(this.camTarget);
         this.orbitRadius = Math.max(6, Math.min(24, offset.length()));
         this.orbitTheta = Math.atan2(offset.x, offset.z);
@@ -300,7 +334,35 @@ export class CariocaStageScene {
       }
     };
 
+    const onDown = (e: PointerEvent) => {
+      this.activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.activeTouches.size === 1) {
+        this.isDragging = true;
+        this.lastPointer = { x: e.clientX, y: e.clientY };
+        dom.style.cursor = 'grabbing';
+        syncOrbitFromCamera();
+      } else if (this.activeTouches.size === 2) {
+        this.isDragging = false;
+        const pts = Array.from(this.activeTouches.values());
+        this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        syncOrbitFromCamera();
+      }
+    };
+
     const onMove = (e: PointerEvent) => {
+      if (this.activeTouches.has(e.pointerId)) {
+        this.activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (this.activeTouches.size === 2) {
+        const pts = Array.from(this.activeTouches.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (this.lastPinchDist > 0) {
+          this.orbitRadius = THREE.MathUtils.clamp(this.orbitRadius - (dist - this.lastPinchDist) * 0.03, 5.5, 23);
+          this.state.cameraPreset = 'orbit';
+        }
+        this.lastPinchDist = dist;
+        return;
+      }
       if (!this.isDragging) return;
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
@@ -310,21 +372,34 @@ export class CariocaStageScene {
       this.state.cameraPreset = 'orbit';
     };
 
-    const onUp = () => {
-      this.isDragging = false;
-      dom.style.cursor = 'grab';
+    const onUp = (e: PointerEvent) => {
+      this.activeTouches.delete(e.pointerId);
+      if (this.activeTouches.size < 2) this.lastPinchDist = 0;
+      if (this.activeTouches.size === 0) {
+        this.isDragging = false;
+        dom.style.cursor = 'grab';
+      }
     };
 
     const onWheel = (e: WheelEvent) => {
       if (this.state.cameraPreset !== 'orbit') return;
       e.preventDefault();
-      this.orbitRadius = THREE.MathUtils.clamp(this.orbitRadius + e.deltaY * 0.01, 6.5, 23);
+      this.orbitRadius = THREE.MathUtils.clamp(this.orbitRadius + e.deltaY * 0.01, 5.5, 23);
     };
 
     dom.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     dom.addEventListener('wheel', onWheel, { passive: false });
+
+    this.cleanupListeners.push(() => {
+      dom.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      dom.removeEventListener('wheel', onWheel);
+    });
   }
 
   private buildVenue(): void {
@@ -794,7 +869,7 @@ export class CariocaStageScene {
   }
 
   private buildInstancedCrowd(): void {
-    const count = 420;
+    const count = this.isMobilePerf ? 220 : 420;
     const silhouetteGeo = createCrowdSilhouetteGeo();
     const handGeo = createCrowdHandGeo();
 
@@ -880,7 +955,7 @@ export class CariocaStageScene {
   }
 
   private buildHazeParticles(): void {
-    const count = 220;
+    const count = this.isMobilePerf ? 90 : 220;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 18;
@@ -904,6 +979,7 @@ export class CariocaStageScene {
 
   private animate = (): void => {
     this.rafId = requestAnimationFrame(this.animate);
+    if (!this.isPageVisible) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const speedFactor = this.state.isPlaying ? 1.0 : 0.18;
     this.elapsed += dt * speedFactor;
@@ -1146,6 +1222,8 @@ export class CariocaStageScene {
 
   public dispose(): void {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    this.cleanupListeners.forEach((fn) => fn());
+    this.cleanupListeners = [];
     this.resizeObserver.disconnect();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {

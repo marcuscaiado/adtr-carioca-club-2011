@@ -102,7 +102,18 @@ export function App() {
   const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const activeCue = useMemo(() => getCueAtProgress(currentTrack, progress), [currentTrack, progress]);
   const waveformBars = useMemo(() => generateWaveformBars(currentTrack.waveformSeed, 48), [currentTrack.waveformSeed]);
-  const hasStems = Boolean(currentTrack.stemsFolder);
+  const isLocalHost = useMemo(
+    () =>
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === '::1',
+    [],
+  );
+  const supportsFullscreen = useMemo(
+    () => typeof document !== 'undefined' && Boolean(document.documentElement?.requestFullscreen),
+    [],
+  );
+  const hasStems = isLocalHost && Boolean(currentTrack.stemsFolder);
   const effectiveAudioSource: 'live' | 'stems' = audioSource === 'stems' && hasStems ? 'stems' : 'live';
 
   const showToast = useCallback((msg: string) => {
@@ -375,20 +386,22 @@ export function App() {
             </button>
           )}
 
-          <button
-            type="button"
-            className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
-            onClick={() => {
-              const next = viewMode === 'rig' ? 'stage' : 'rig';
-              setViewMode(next);
-              if (next === 'rig' && hasStems) {
-                setAudioSource('stems');
-              }
-            }}
-            title="Abrir estúdio real de 6 stems (Vocais, Guitarra, Baixo, Bateria, Piano, Synths)"
-          >
-            <Sliders size={15} /> Inside the Pit
-          </button>
+          {hasStems && (
+            <button
+              type="button"
+              className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
+              onClick={() => {
+                const next = viewMode === 'rig' ? 'stage' : 'rig';
+                setViewMode(next);
+                if (next === 'rig' && hasStems) {
+                  setAudioSource('stems');
+                }
+              }}
+              title="Abrir estúdio real de 6 stems (Vocais, Guitarra, Baixo, Bateria, Piano, Synths)"
+            >
+              <Sliders size={15} /> <span className="hide-xs">Inside the Pit</span>
+            </button>
+          )}
 
           {viewMode === 'stage' && (
             <div className="camera-menu-wrap">
@@ -430,7 +443,7 @@ export function App() {
             onClick={() => void handleShare()}
             title="Copiar link desta música e ângulo para compartilhar"
           >
-            <Share2 size={14} /> Compartilhar
+            <Share2 size={14} /> <span className="hide-sm">Compartilhar</span>
           </button>
 
           <button
@@ -525,9 +538,18 @@ export function App() {
                 A Day to Remember ao vivo no Carioca Club
               </div>
               <p style={{ fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.5 }}>
-                Alterne em tempo real entre a <strong>gravação original de 09/06/2011</strong> e os{' '}
-                <strong>6 stems reais de estúdio</strong> (Vocais, Guitarra, Baixo, Bateria, Piano e Synths) sobre o
-                palco 3D do Carioca Club.
+                {hasStems ? (
+                  <>
+                    Alterne em tempo real entre a <strong>gravação original de 09/06/2011</strong> e os{' '}
+                    <strong>6 stems reais de estúdio</strong> (Vocais, Guitarra, Baixo, Bateria, Piano e Synths) sobre o
+                    palco 3D do Carioca Club.
+                  </>
+                ) : (
+                  <>
+                    Palco 3D do Carioca Club calibrado à perspectiva real das filmagens de fãs de{' '}
+                    <strong>09/06/2011</strong> — com 17 faixas e modo Compare multi-câmera.
+                  </>
+                )}
               </p>
               <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button
@@ -545,19 +567,37 @@ export function App() {
                 >
                   <Columns2 size={15} /> Ao Vivo 2011 + Compare
                 </button>
-                <button
-                  type="button"
-                  className="pill-btn"
-                  style={{ height: 40, padding: '0 16px', fontSize: 13 }}
-                  onClick={() => {
-                    setAudioSource('stems');
-                    setHasInteracted(true);
-                    setIsPlaying(true);
-                    sceneRef.current?.triggerStrobeBurst();
-                  }}
-                >
-                  <Disc3 size={15} /> Ouvir em Estúdio (Stems)
-                </button>
+                {hasStems ? (
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    style={{ height: 40, padding: '0 16px', fontSize: 13 }}
+                    onClick={() => {
+                      setAudioSource('stems');
+                      setHasInteracted(true);
+                      setIsPlaying(true);
+                      sceneRef.current?.triggerStrobeBurst();
+                    }}
+                  >
+                    <Disc3 size={15} /> Ouvir em Estúdio (Stems)
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    style={{ height: 40, padding: '0 16px', fontSize: 13 }}
+                    onClick={() => {
+                      liveAudioRef.current?.resume();
+                      setAudioSource('live');
+                      setCompareMode(false);
+                      setHasInteracted(true);
+                      setIsPlaying(true);
+                      sceneRef.current?.triggerStrobeBurst();
+                    }}
+                  >
+                    <Play size={15} fill="currentColor" /> Só Palco 3D
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -640,6 +680,20 @@ export function App() {
       {/* Bottom Concert Transport Bar (Stage View) */}
       {viewMode === 'stage' && (
         <footer className="transport-bar">
+          {/* Slim mobile scrub bar pinned to the top edge of footer */}
+          <div
+            className="mobile-progress-rail"
+            onClick={handleWaveformSeek}
+            role="slider"
+            aria-label="Progresso da música"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(duration)}
+            aria-valuenow={Math.round(currentTime)}
+            tabIndex={0}
+          >
+            <div className="mobile-progress-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+          </div>
+
           <div className="transport-controls">
             <button type="button" className="skip-btn" onClick={handlePrevTrack} aria-label="Música anterior">
               <SkipBack size={18} />
@@ -697,31 +751,32 @@ export function App() {
           </div>
 
           <div className="transport-right">
-            <div
-              className="audio-source-toggle"
-              title="Alternar entre a gravação real ao vivo no Carioca Club (2011) e os 6 stems reais de estúdio"
-            >
-              <button
-                type="button"
-                className={`source-btn ${effectiveAudioSource === 'live' ? 'active' : ''}`}
-                onClick={() => setAudioSource('live')}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            {hasStems && (
+              <div
+                className="audio-source-toggle"
+                title="Alternar entre a gravação real ao vivo no Carioca Club (2011) e os 6 stems reais de estúdio"
               >
-                <Radio size={11} /> Ao Vivo
-              </button>
-              <button
-                type="button"
-                className={`source-btn ${effectiveAudioSource === 'stems' ? 'synth-active' : ''}`}
-                disabled={!hasStems}
-                onClick={() => {
-                  setAudioSource('stems');
-                  setHasInteracted(true);
-                }}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: hasStems ? 1 : 0.4 }}
-              >
-                <Disc3 size={11} /> Estúdio
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className={`source-btn ${effectiveAudioSource === 'live' ? 'active' : ''}`}
+                  onClick={() => setAudioSource('live')}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                >
+                  <Radio size={11} /> Ao Vivo
+                </button>
+                <button
+                  type="button"
+                  className={`source-btn ${effectiveAudioSource === 'stems' ? 'synth-active' : ''}`}
+                  onClick={() => {
+                    setAudioSource('stems');
+                    setHasInteracted(true);
+                  }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                >
+                  <Disc3 size={11} /> Estúdio
+                </button>
+              </div>
+            )}
 
             <button
               type="button"
@@ -743,15 +798,17 @@ export function App() {
               {muted || volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
 
-            <button
-              type="button"
-              className="pill-btn pill-icon-btn"
-              onClick={toggleFullscreen}
-              title="Tela cheia"
-              aria-label="Alternar tela cheia"
-            >
-              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-            </button>
+            {supportsFullscreen && (
+              <button
+                type="button"
+                className="pill-btn pill-icon-btn"
+                onClick={toggleFullscreen}
+                title="Tela cheia"
+                aria-label="Alternar tela cheia"
+              >
+                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+            )}
           </div>
         </footer>
       )}

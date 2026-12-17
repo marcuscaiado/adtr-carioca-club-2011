@@ -111,7 +111,13 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   const [localFailed, setLocalFailed] = useState<boolean>(false);
   const [ytReady, setYtReady] = useState<boolean>(false);
 
-  const useLocal = Boolean(camera.localMp4) && !localFailed;
+  const isLocalHost =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '::1';
+
+  // Only attempt local MP4 streaming when running locally (avoids 404 probes on GitHub Pages / mobile!)
+  const useLocal = isLocalHost && Boolean(camera.localMp4) && !localFailed;
   isPlayingRef.current = isPlaying;
 
   // Reset local fallback flag whenever camera changes
@@ -316,10 +322,10 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
       )}
 
       <div className={compareMode ? 'compare-video-frame' : 'yt-hidden-frame'}>
-        {/* Primary Native HTML5 Video Player (Real Preserved June 9, 2011 MP4 + Web Audio FFT) */}
+        {/* Primary Native HTML5 Video Player (Real Preserved June 9, 2011 MP4 + Web Audio FFT on local dev) */}
         <video
           ref={videoRef}
-          src={camera.localMp4 ? encodeURI(camera.localMp4) : undefined}
+          src={useLocal && camera.localMp4 ? encodeURI(camera.localMp4) : undefined}
           playsInline
           preload="metadata"
           controls={compareMode}

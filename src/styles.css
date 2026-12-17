@@ -25,11 +25,13 @@ body,
 #root {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   overflow: hidden;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -65,6 +67,7 @@ button:focus-visible {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: #030305;
@@ -82,7 +85,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 20px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 14px;
   background: linear-gradient(180deg, rgba(4, 4, 7, 0.9) 0%, rgba(4, 4, 7, 0.35) 68%, transparent 100%);
   pointer-events: none;
 }
@@ -939,6 +942,10 @@ button:focus-visible {
   }
 }
 
+.mobile-progress-rail {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .stage-viewport {
@@ -946,27 +953,142 @@ button:focus-visible {
   }
   .compare-pane {
     width: 100%;
-    height: 46%;
+    height: auto;
+    flex-shrink: 0;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 68px 14px 12px;
+    padding: calc(60px + env(safe-area-inset-top, 0px)) 12px 10px;
+  }
+  .compare-video-frame {
+    max-height: 32dvh;
   }
   .transport-bar {
-    grid-template-columns: auto 1fr auto;
     height: auto;
-    padding: 12px 14px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     gap: 10px;
+  }
+  .mobile-progress-rail {
+    display: block;
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+  }
+  .mobile-progress-fill {
+    height: 100%;
+    background: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+    transition: width 0.2s linear;
   }
   .waveform-wrap {
     display: none;
   }
+  .track-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
   .brand-date-badge {
     display: none;
+  }
+  .live-cue-badge {
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    padding: 7px 11px;
   }
   .studio-bottom-grid {
     grid-template-columns: 1fr;
   }
   .pad-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .top-hud {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px;
+    gap: 6px;
+  }
+  .brand-kicker {
+    display: none;
+  }
+  .brand-title {
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  .brand-emblem {
+    width: 30px;
+    height: 30px;
+  }
+  .hud-actions {
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hud-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .pill-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+  .pill-icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .hide-sm {
+    display: none;
+  }
+  .compare-meta-bar {
+    margin-top: 8px;
+  }
+  .daw-header-row {
+    grid-template-columns: 1fr;
+  }
+  .daw-track-row {
+    grid-template-columns: 1fr;
+  }
+  .daw-track-controls {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 8px 12px;
+  }
+  .studio-hero {
+    margin: 0 12px 12px;
+    padding: 14px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .studio-transport,
+  .studio-daw,
+  .studio-bottom-grid {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+}
+
+@media (max-width: 440px) {
+  .hide-xs {
+    display: none;
+  }
+  .brand-title {
+    font-size: 12px;
+  }
+  .live-cue-badge .cue-sub {
+    display: none;
+  }
+  .play-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .skip-btn {
+    width: 28px;
+    height: 28px;
   }
 }
