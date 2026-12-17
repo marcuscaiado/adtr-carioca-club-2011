@@ -55,6 +55,7 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
     keys: 0,
     other: 0,
   });
+  const [activePreset, setActivePreset] = useState<'full' | 'instrumental' | 'vocals' | 'drums' | 'guitar' | 'rhythm' | null>('full');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // 60fps real-time per-stem VU meters + master 48-bar FFT spectrum!
@@ -95,10 +96,12 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
   }, [stemEngine]);
 
   const toggleMute = (id: RealStemId) => {
+    setActivePreset(null);
     onChangeStems((prev) => prev.map((s) => (s.id === id ? { ...s, muted: !s.muted } : s)));
   };
 
   const toggleSolo = (id: RealStemId) => {
+    setActivePreset(null);
     onChangeStems((prev) => prev.map((s) => (s.id === id ? { ...s, soloed: !s.soloed } : s)));
   };
 
@@ -107,6 +110,7 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
   };
 
   const applyPreset = (preset: 'full' | 'instrumental' | 'vocals' | 'drums' | 'guitar' | 'rhythm') => {
+    setActivePreset(preset);
     onChangeAudioSource('stems');
     onChangeStems(
       DEFAULT_REAL_STEMS.map((s) => {
@@ -427,22 +431,22 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
           </div>
 
           <div style={{ display: 'flex', gap: 7, marginTop: 12, flexWrap: 'wrap' }}>
-            <button type="button" className="cam-chip" onClick={() => applyPreset('full')}>
+            <button type="button" className={`cam-chip ${activePreset === 'full' ? 'active' : ''}`} onClick={() => applyPreset('full')}>
               Mix Completa
             </button>
-            <button type="button" className="cam-chip active" onClick={() => applyPreset('instrumental')}>
+            <button type="button" className={`cam-chip ${activePreset === 'instrumental' ? 'active' : ''}`} onClick={() => applyPreset('instrumental')}>
               Instrumental (Sem Vocais)
             </button>
-            <button type="button" className="cam-chip" onClick={() => applyPreset('vocals')}>
+            <button type="button" className={`cam-chip ${activePreset === 'vocals' ? 'active' : ''}`} onClick={() => applyPreset('vocals')}>
               Só Vocais (Jeremy)
             </button>
-            <button type="button" className="cam-chip" onClick={() => applyPreset('drums')}>
+            <button type="button" className={`cam-chip ${activePreset === 'drums' ? 'active' : ''}`} onClick={() => applyPreset('drums')}>
               Só Bateria (Alex)
             </button>
-            <button type="button" className="cam-chip" onClick={() => applyPreset('guitar')}>
+            <button type="button" className={`cam-chip ${activePreset === 'guitar' ? 'active' : ''}`} onClick={() => applyPreset('guitar')}>
               Só Guitarras
             </button>
-            <button type="button" className="cam-chip" onClick={() => applyPreset('rhythm')}>
+            <button type="button" className={`cam-chip ${activePreset === 'rhythm' ? 'active' : ''}`} onClick={() => applyPreset('rhythm')}>
               Cozinha (Baixo + Bateria)
             </button>
           </div>
