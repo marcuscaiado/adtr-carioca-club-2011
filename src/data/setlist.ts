@@ -1,0 +1,766 @@
+export interface FanCamera {
+  id: string;
+  youtubeId: string;
+  uploader: string;
+  label: string;
+  angleNote: string;
+  durationSec: number;
+  startOffsetSec?: number;
+}
+
+export interface LightingCue {
+  /** Normalized progress 0..1 within the song */
+  at: number;
+  label: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  intensity: number; // 0.2..1.6
+  strobe: number; // 0..1
+  mosh: number; // 0..1 (0 = sway/lighters, 0.5 = jump, 1.0 = full breakdown circle pit)
+  blinders: boolean;
+  fogDensity: number; // 0.015..0.05
+}
+
+export interface SongSection {
+  name: string;
+  bars: number;
+  intensity: number;
+  breakdown?: boolean;
+  acoustic?: boolean;
+}
+
+export interface TrackItem {
+  index: number;
+  id: string;
+  title: string;
+  album: string;
+  year: number;
+  bpm: number;
+  durationSec: number;
+  tuning: string;
+  signatureMoment: string;
+  cameras: FanCamera[];
+  cues: LightingCue[];
+  sections: SongSection[];
+  waveformSeed: number;
+}
+
+export const SHOW_META = {
+  band: 'A DAY TO REMEMBER',
+  subtitle: 'CARIOCA CLUB · 09/06/2011',
+  venue: 'Carioca Club',
+  neighborhood: 'Pinheiros, São Paulo — SP',
+  dateISO: '2011-06-09',
+  dateDisplay: 'Quinta-feira, 09 de junho de 2011',
+  tour: 'What Separates Me from You — South America Tour',
+  promoter: 'X Live Music',
+  historicalNote:
+    'Primeira passagem do A Day to Remember por São Paulo. O show original de sábado (11/06/2011) esgotou semanas antes, fazendo a produtora abrir esta data extra na quinta-feira (09/06) — que na prática se tornou a estreia histórica da banda na capital paulista. No dia seguinte (10/06), o show de Curitiba seria cancelado pelas cinzas do vulcão Puyehue, no Chile.',
+  lineup: [
+    { name: 'Jeremy McKinnon', role: 'Vocais', detail: 'Camiseta preta gráfica · Frente do palco e caixa de retorno' },
+    { name: 'Kevin Skaff', role: 'Guitarra Solo / Backing Vocals', detail: 'Regata Orlando #12 (Dwight Howard) · Bermudão cáqui' },
+    { name: 'Neil Westfall', role: 'Guitarra Base', detail: 'Camiseta escura · Les Paul branca · Lado esquerdo do público' },
+    { name: 'Joshua Woodard', role: 'Baixo', detail: 'Camiseta branca · Centro-esquerda do palco' },
+    { name: 'Alex Shelnutt', role: 'Bateria', detail: 'Praticável central diante do backdrop águia/bandeira ADTR' },
+  ],
+};
+
+export const SETLIST: TrackItem[] = [
+  {
+    index: 1,
+    id: 'intro-abertura',
+    title: 'Intro / Entrada no Palco',
+    album: 'What Separates Me from You Tour',
+    year: 2011,
+    bpm: 138,
+    durationSec: 64,
+    tuning: 'Drop C',
+    signatureMoment: 'Luzes apagam no Carioca Club, fumaça sobe e os blinders brancos explodem quando a banda entra.',
+    waveformSeed: 101,
+    cameras: [
+      {
+        id: 'renato-intro',
+        youtubeId: 'AAehlPfZ-Qg',
+        uploader: 'Renato Lima',
+        label: 'Cam 1 · Pista Centro',
+        angleNote: 'Visão aberta do palco e iluminação branca na entrada',
+        durationSec: 64,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Apagão & Fumaça', primary: '#1e3a8a', secondary: '#312e81', accent: '#60a5fa', intensity: 0.35, strobe: 0.0, mosh: 0.15, blinders: false, fogDensity: 0.044 },
+      { at: 0.45, label: 'Entrada da Banda', primary: '#f8fafc', secondary: '#fbbf24', accent: '#ef4444', intensity: 1.35, strobe: 0.3, mosh: 0.55, blinders: true, fogDensity: 0.036 },
+      { at: 0.78, label: 'Explosão Inicial', primary: '#ffffff', secondary: '#f97316', accent: '#dc2626', intensity: 1.5, strobe: 0.55, mosh: 0.85, blinders: true, fogDensity: 0.03 },
+    ],
+    sections: [
+      { name: 'Blackout', bars: 4, intensity: 0.25 },
+      { name: 'Walk On', bars: 4, intensity: 0.65 },
+      { name: 'First Hit', bars: 4, intensity: 0.95, breakdown: true },
+    ],
+  },
+  {
+    index: 2,
+    id: 'sticks-and-bricks',
+    title: 'Sticks & Bricks',
+    album: 'What Separates Me from You',
+    year: 2010,
+    bpm: 186,
+    durationSec: 259,
+    tuning: 'Drop C',
+    signatureMoment: 'Abertura explosiva! O Carioca Club inteiro sai do chão no primeiro breakdown.',
+    waveformSeed: 202,
+    cameras: [
+      {
+        id: 'mike-sticks',
+        youtubeId: 'zvcrTtc1Wgc',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade / Pista',
+        angleNote: 'Áudio forte e enquadramento próximo do palco (09/06/2011)',
+        durationSec: 259,
+      },
+      {
+        id: 'marina-sticks',
+        youtubeId: 'YfWS9g38zIM',
+        uploader: 'marinateixeirars',
+        label: 'Cam 2 · Pista Lateral',
+        angleNote: 'Ângulo alternativo da abertura (09/06/2011)',
+        durationSec: 207,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Intro Riff', primary: '#fef08a', secondary: '#ffffff', accent: '#ef4444', intensity: 1.25, strobe: 0.25, mosh: 0.7, blinders: true, fogDensity: 0.032 },
+      { at: 0.25, label: 'Verse Drive', primary: '#38bdf8', secondary: '#f43f5e', accent: '#ffffff', intensity: 1.1, strobe: 0.1, mosh: 0.75, blinders: false, fogDensity: 0.028 },
+      { at: 0.55, label: 'Breakdown Mosh', primary: '#ef4444', secondary: '#ffffff', accent: '#f97316', intensity: 1.55, strobe: 0.85, mosh: 1.0, blinders: true, fogDensity: 0.038 },
+      { at: 0.78, label: 'Final Chorus', primary: '#06b6d4', secondary: '#ec4899', accent: '#fde047', intensity: 1.35, strobe: 0.35, mosh: 0.9, blinders: true, fogDensity: 0.028 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.8 },
+      { name: 'Verse 1', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Outro', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 3,
+    id: 'danger-in-starting-a-fire',
+    title: 'The Danger in Starting a Fire',
+    album: 'For Those Who Have Heart',
+    year: 2007,
+    bpm: 174,
+    durationSec: 173,
+    tuning: 'Drop C',
+    signatureMoment: 'Feixes verde-ácido e amarelo dourado cortam a fumaça enquanto Kevin detona na regata #12.',
+    waveformSeed: 303,
+    cameras: [
+      {
+        id: 'jean-danger',
+        youtubeId: 'SfyQJVlW-IY',
+        uploader: 'Jean21Palmeira',
+        label: 'Cam 1 · Pista Centro',
+        angleNote: 'Iluminação verde e amarela clássica sobre o backdrop (09/06/2011)',
+        durationSec: 173,
+      },
+      {
+        id: 'mike-danger',
+        youtubeId: 'iLAZjc-FjC0',
+        uploader: 'Mike William',
+        label: 'Cam 2 · Grade Direita',
+        angleNote: 'Registro próximo ao palco (09/06/2011)',
+        durationSec: 157,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Acid Green Riff', primary: '#22c55e', secondary: '#facc15', accent: '#ffffff', intensity: 1.25, strobe: 0.2, mosh: 0.8, blinders: false, fogDensity: 0.032 },
+      { at: 0.38, label: 'Chorus Singalong', primary: '#facc15', secondary: '#fb923c', accent: '#22c55e', intensity: 1.35, strobe: 0.15, mosh: 0.75, blinders: true, fogDensity: 0.026 },
+      { at: 0.68, label: 'Fire Breakdown', primary: '#f97316', secondary: '#ef4444', accent: '#fef08a', intensity: 1.55, strobe: 0.75, mosh: 1.0, blinders: true, fogDensity: 0.036 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse', bars: 8, intensity: 0.8 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 4,
+    id: 'a-shot-in-the-dark',
+    title: 'A Shot in the Dark',
+    album: 'For Those Who Have Heart',
+    year: 2007,
+    bpm: 178,
+    durationSec: 204,
+    tuning: 'Drop C',
+    signatureMoment: 'Emendada sem respiro! Guitarras rápidas e estrobo frio no meio da pista.',
+    waveformSeed: 404,
+    cameras: [
+      {
+        id: 'mike-shot',
+        youtubeId: 'oTGUamjHj0s',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Performance completa (09/06/2011)',
+        durationSec: 204,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Dark Intro', primary: '#3b82f6', secondary: '#a855f7', accent: '#ffffff', intensity: 1.15, strobe: 0.3, mosh: 0.8, blinders: false, fogDensity: 0.035 },
+      { at: 0.45, label: 'Pit Chaos', primary: '#06b6d4', secondary: '#f43f5e', accent: '#ffffff', intensity: 1.4, strobe: 0.6, mosh: 0.95, blinders: true, fogDensity: 0.032 },
+      { at: 0.75, label: 'Heavy Outro', primary: '#ef4444', secondary: '#7c3aed', accent: '#ffffff', intensity: 1.5, strobe: 0.8, mosh: 1.0, blinders: true, fogDensity: 0.038 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Heavy Outro', bars: 8, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 5,
+    id: 'my-life-for-hire',
+    title: 'My Life for Hire',
+    album: 'Homesick',
+    year: 2009,
+    bpm: 162,
+    durationSec: 223,
+    tuning: 'Drop C',
+    signatureMoment: 'Refrão gritado em uníssono pelo Carioca Club lotado + breakdown pesadíssimo no meio.',
+    waveformSeed: 505,
+    cameras: [
+      {
+        id: 'carol-mylife',
+        youtubeId: 'c3ZFDuzC6Qs',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 1 · Pista Esquerda',
+        angleNote: 'Registro completo da pista (09/06/2011)',
+        durationSec: 223,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Homesick Pulse', primary: '#0ea5e9', secondary: '#ec4899', accent: '#ffffff', intensity: 1.2, strobe: 0.15, mosh: 0.75, blinders: false, fogDensity: 0.03 },
+      { at: 0.42, label: 'Anthem Chorus', primary: '#f43f5e', secondary: '#38bdf8', accent: '#fde047', intensity: 1.4, strobe: 0.25, mosh: 0.85, blinders: true, fogDensity: 0.026 },
+      { at: 0.66, label: 'Drop C Breakdown', primary: '#dc2626', secondary: '#ffffff', accent: '#a855f7', intensity: 1.6, strobe: 0.9, mosh: 1.0, blinders: true, fogDensity: 0.04 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.75 },
+      { name: 'Verse', bars: 8, intensity: 0.8 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Final Chorus', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 6,
+    id: 'im-made-of-wax-larry',
+    title: "I'm Made of Wax, Larry, What Are You Made Of?",
+    album: 'Homesick',
+    year: 2009,
+    bpm: 170,
+    durationSec: 178,
+    tuning: 'Drop C',
+    signatureMoment: '"EVERYBODY\'S OUT TO GET ME!" — Pista inteira pulando sincronizada.',
+    waveformSeed: 606,
+    cameras: [
+      {
+        id: 'carol-wax',
+        youtubeId: 'rB0vUzpuOvM',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 1 · Pista',
+        angleNote: 'Clássico do Homesick no Carioca Club (09/06/2011)',
+        durationSec: 178,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Opening Chug', primary: '#a855f7', secondary: '#22d3ee', accent: '#f43f5e', intensity: 1.3, strobe: 0.3, mosh: 0.85, blinders: true, fogDensity: 0.03 },
+      { at: 0.45, label: 'Chorus Jump', primary: '#22d3ee', secondary: '#f43f5e', accent: '#fde047', intensity: 1.35, strobe: 0.2, mosh: 0.85, blinders: false, fogDensity: 0.026 },
+      { at: 0.7, label: 'Mike Hranica Breakdown', primary: '#ef4444', secondary: '#f8fafc', accent: '#ec4899', intensity: 1.6, strobe: 0.92, mosh: 1.0, blinders: true, fogDensity: 0.04 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.9 },
+      { name: 'Verse', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 7,
+    id: 'all-signs-point-to-lauderdale',
+    title: 'All Signs Point to Lauderdale',
+    album: 'What Separates Me from You',
+    year: 2010,
+    bpm: 176,
+    durationSec: 182,
+    tuning: 'Drop C',
+    signatureMoment: 'Energia pop-punk pura! "I hate this town, it\'s so washed up!" com o público inteiro de braços pro alto.',
+    waveformSeed: 707,
+    cameras: [
+      {
+        id: 'mike-lauderdale',
+        youtubeId: 'hX9n3IEaF4o',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Áudio limpo e visão direta da banda (09/06/2011)',
+        durationSec: 182,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Pop-Punk Lead', primary: '#fbbf24', secondary: '#38bdf8', accent: '#f43f5e', intensity: 1.25, strobe: 0.15, mosh: 0.7, blinders: true, fogDensity: 0.024 },
+      { at: 0.35, label: 'Singalong Chorus', primary: '#38bdf8', secondary: '#fbbf24', accent: '#ffffff', intensity: 1.4, strobe: 0.15, mosh: 0.8, blinders: true, fogDensity: 0.024 },
+      { at: 0.72, label: 'Bridge & Finale', primary: '#f43f5e', secondary: '#fde047', accent: '#38bdf8', intensity: 1.45, strobe: 0.35, mosh: 0.85, blinders: true, fogDensity: 0.028 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse', bars: 8, intensity: 0.8 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Bridge', bars: 4, intensity: 0.75 },
+      { name: 'Final Chorus', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 8,
+    id: 'all-i-want',
+    title: 'All I Want',
+    album: 'What Separates Me from You',
+    year: 2010,
+    bpm: 164,
+    durationSec: 194,
+    tuning: 'Drop C',
+    signatureMoment: 'Single principal da turnê! Crowdsurfing sem parar em direção à grade.',
+    waveformSeed: 808,
+    cameras: [
+      {
+        id: 'carol-alliwant',
+        youtubeId: '5B5mf9r4YTc',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 1 · Pista',
+        angleNote: 'Registro ao vivo no Carioca Club (09/06/2011)',
+        durationSec: 194,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Riff Intro', primary: '#22d3ee', secondary: '#ffffff', accent: '#f43f5e', intensity: 1.3, strobe: 0.25, mosh: 0.8, blinders: true, fogDensity: 0.026 },
+      { at: 0.38, label: 'All I Want Chorus', primary: '#ec4899', secondary: '#38bdf8', accent: '#fde047', intensity: 1.45, strobe: 0.25, mosh: 0.85, blinders: true, fogDensity: 0.026 },
+      { at: 0.7, label: 'Bridge Drop', primary: '#f97316', secondary: '#ef4444', accent: '#ffffff', intensity: 1.5, strobe: 0.65, mosh: 0.95, blinders: true, fogDensity: 0.032 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse', bars: 8, intensity: 0.8 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Bridge', bars: 6, intensity: 0.9, breakdown: true },
+      { name: 'Outro Chorus', bars: 8, intensity: 1.0 },
+    ],
+  },
+  {
+    index: 9,
+    id: 'mr-highways-thinking-about-the-end',
+    title: "Mr. Highway's Thinking About the End",
+    album: 'Homesick',
+    year: 2009,
+    bpm: 168,
+    durationSec: 213,
+    tuning: 'Drop C',
+    signatureMoment: '"DISRESPECT YOUR SURROUNDINGS!" — O momento mais caótico da noite no Carioca Club.',
+    waveformSeed: 909,
+    cameras: [
+      {
+        id: 'carol-highway',
+        youtubeId: 'vbU2pYYReVY',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 1 · Pista',
+        angleNote: 'Filmagem direta do breakdown lendário (09/06/2011)',
+        durationSec: 213,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Dark Tension', primary: '#dc2626', secondary: '#3b82f6', accent: '#ffffff', intensity: 1.2, strobe: 0.3, mosh: 0.8, blinders: false, fogDensity: 0.036 },
+      { at: 0.35, label: 'Chorus Surge', primary: '#6366f1', secondary: '#ec4899', accent: '#38bdf8', intensity: 1.3, strobe: 0.2, mosh: 0.8, blinders: false, fogDensity: 0.03 },
+      { at: 0.62, label: 'DISRESPECT YOUR SURROUNDINGS', primary: '#ef4444', secondary: '#ffffff', accent: '#facc15', intensity: 1.65, strobe: 1.0, mosh: 1.0, blinders: true, fogDensity: 0.044 },
+      { at: 0.82, label: 'Aftermath Finale', primary: '#f43f5e', secondary: '#7c3aed', accent: '#ffffff', intensity: 1.45, strobe: 0.55, mosh: 0.95, blinders: true, fogDensity: 0.034 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse 1', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'DISRESPECT!', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Outro', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 10,
+    id: '2nd-sucks',
+    title: '2nd Sucks',
+    album: 'What Separates Me from You',
+    year: 2010,
+    bpm: 184,
+    durationSec: 137,
+    tuning: 'Drop B',
+    signatureMoment: '"FIGHT!" — Peso extremo em Drop B com circle pit gigante abrindo no meio do Carioca Club.',
+    waveformSeed: 1010,
+    cameras: [
+      {
+        id: 'mike-2nd',
+        youtubeId: 'mPVnfq54ISA',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Show no Carioca Club — 09/06/2011',
+        durationSec: 137,
+      },
+      {
+        id: 'denis-2nd',
+        youtubeId: 'yjYV6Bh2_aE',
+        uploader: 'Denis Soares',
+        label: 'Cam 2 · Pista',
+        angleNote: 'Segundo ângulo do mosh (09/06/2011)',
+        durationSec: 157,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'FIGHT! Intro', primary: '#ef4444', secondary: '#ffffff', accent: '#f97316', intensity: 1.55, strobe: 0.9, mosh: 1.0, blinders: true, fogDensity: 0.04 },
+      { at: 0.45, label: 'Drop B Assault', primary: '#f97316', secondary: '#dc2626', accent: '#fef08a', intensity: 1.5, strobe: 0.75, mosh: 1.0, blinders: true, fogDensity: 0.038 },
+      { at: 0.72, label: 'Final Slam', primary: '#ffffff', secondary: '#ef4444', accent: '#ec4899', intensity: 1.65, strobe: 1.0, mosh: 1.0, blinders: true, fogDensity: 0.045 },
+    ],
+    sections: [
+      { name: 'FIGHT!', bars: 4, intensity: 1.0, breakdown: true },
+      { name: 'Assault', bars: 8, intensity: 0.95 },
+      { name: 'Circle Pit', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Final Slam', bars: 6, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 11,
+    id: 'fast-forward-you-shouldve-killed-me',
+    title: "Fast Forward to 2012 / You Should've Killed Me",
+    album: 'For Those Who Have Heart',
+    year: 2007,
+    bpm: 192,
+    durationSec: 313,
+    tuning: 'Drop C',
+    signatureMoment: 'Dobradinha relâmpago das raízes hardcore/pop-punk da banda!',
+    waveformSeed: 1111,
+    cameras: [
+      {
+        id: 'mike-ff2012',
+        youtubeId: '-4qoEG0oHR8',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Sequência dupla completa em 09/06/2011',
+        durationSec: 313,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Fast Forward Sprint', primary: '#facc15', secondary: '#ef4444', accent: '#ffffff', intensity: 1.45, strobe: 0.6, mosh: 0.95, blinders: true, fogDensity: 0.032 },
+      { at: 0.42, label: 'Transition', primary: '#38bdf8', secondary: '#a855f7', accent: '#ffffff', intensity: 1.15, strobe: 0.2, mosh: 0.7, blinders: false, fogDensity: 0.03 },
+      { at: 0.62, label: 'You Shouldve Killed Me', primary: '#ec4899', secondary: '#22d3ee', accent: '#fde047', intensity: 1.4, strobe: 0.45, mosh: 0.9, blinders: true, fogDensity: 0.032 },
+    ],
+    sections: [
+      { name: 'Fast Forward', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Transition', bars: 4, intensity: 0.6 },
+      { name: 'Killed Me', bars: 8, intensity: 0.9 },
+      { name: 'Outro Pit', bars: 8, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 12,
+    id: 'monument',
+    title: 'Monument',
+    album: 'For Those Who Have Heart',
+    year: 2007,
+    bpm: 158,
+    durationSec: 224,
+    tuning: 'Drop C',
+    signatureMoment: 'Iluminação roxa, ciano e magenta inundando o palco enquanto Jeremy aponta pro teto.',
+    waveformSeed: 1212,
+    cameras: [
+      {
+        id: 'daniel-monument',
+        youtubeId: 'm9VfOFn8pok',
+        uploader: 'Daniel Leite',
+        label: 'Cam 1 · Close Palco HQ',
+        angleNote: 'Alta qualidade próximo ao Kevin (#12) e Jeremy (09/06/2011)',
+        durationSec: 224,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Violet Glow', primary: '#9333ea', secondary: '#22d3ee', accent: '#f43f5e', intensity: 1.25, strobe: 0.15, mosh: 0.65, blinders: false, fogDensity: 0.032 },
+      { at: 0.4, label: 'Monument Chorus', primary: '#22d3ee', secondary: '#d946ef', accent: '#ffffff', intensity: 1.4, strobe: 0.2, mosh: 0.8, blinders: true, fogDensity: 0.028 },
+      { at: 0.72, label: 'Anthemic Climax', primary: '#ec4899', secondary: '#6366f1', accent: '#38bdf8', intensity: 1.45, strobe: 0.35, mosh: 0.85, blinders: true, fogDensity: 0.03 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.75 },
+      { name: 'Verse', bars: 8, intensity: 0.75 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Bridge', bars: 6, intensity: 0.8 },
+      { name: 'Final Chorus', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 13,
+    id: 'since-u-been-gone',
+    title: 'Since U Been Gone',
+    album: 'For Those Who Have Heart (Reissue)',
+    year: 2008,
+    bpm: 146,
+    durationSec: 175,
+    tuning: 'Drop C',
+    signatureMoment: 'O cover mais icônico do pop-punk/metalcore — o Carioca Club vira festa absoluta!',
+    waveformSeed: 1313,
+    cameras: [
+      {
+        id: 'mike-subg',
+        youtubeId: 'BC-wAzgbG7E',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Cover ao vivo em São Paulo — 09/06/2011',
+        durationSec: 175,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Pop Riff', primary: '#ec4899', secondary: '#38bdf8', accent: '#fde047', intensity: 1.25, strobe: 0.15, mosh: 0.7, blinders: false, fogDensity: 0.025 },
+      { at: 0.4, label: 'Massive Singalong', primary: '#fde047', secondary: '#ec4899', accent: '#22d3ee', intensity: 1.45, strobe: 0.25, mosh: 0.85, blinders: true, fogDensity: 0.024 },
+      { at: 0.72, label: 'Heavy Breakdown Cover', primary: '#f43f5e', secondary: '#ffffff', accent: '#a855f7', intensity: 1.55, strobe: 0.75, mosh: 0.95, blinders: true, fogDensity: 0.032 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.8 },
+      { name: 'Verse', bars: 8, intensity: 0.75 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Breakdown', bars: 6, intensity: 1.0, breakdown: true },
+      { name: 'Final Chorus', bars: 8, intensity: 0.95 },
+    ],
+  },
+  {
+    index: 14,
+    id: 'you-be-tails-ill-be-sonic',
+    title: "You Be Tails, I'll Be Sonic",
+    album: 'What Separates Me from You',
+    year: 2010,
+    bpm: 154,
+    durationSec: 237,
+    tuning: 'Drop C',
+    signatureMoment: 'Peso cadenciado, feixes ciano e rosa cruzando o teto do Carioca Club.',
+    waveformSeed: 1414,
+    cameras: [
+      {
+        id: 'mike-tails',
+        youtubeId: 'asW0NGn9Ct8',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Performance completa (09/06/2011)',
+        durationSec: 237,
+      },
+      {
+        id: 'lucio-medley',
+        youtubeId: 'Wb_fhffgKeI',
+        uploader: 'Lucio Manoel',
+        label: 'Cam 2 · Pista HD (8:53)',
+        angleNote: 'Filmagem HD de múltiplos trechos da noite (09/06/2011)',
+        durationSec: 533,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Heavy Groove', primary: '#3b82f6', secondary: '#ec4899', accent: '#22d3ee', intensity: 1.3, strobe: 0.25, mosh: 0.8, blinders: false, fogDensity: 0.032 },
+      { at: 0.45, label: 'Soaring Chorus', primary: '#22d3ee', secondary: '#f43f5e', accent: '#ffffff', intensity: 1.4, strobe: 0.2, mosh: 0.8, blinders: true, fogDensity: 0.028 },
+      { at: 0.72, label: 'Crushing Outro', primary: '#ef4444', secondary: '#6366f1', accent: '#ffffff', intensity: 1.55, strobe: 0.7, mosh: 0.95, blinders: true, fogDensity: 0.036 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.85 },
+      { name: 'Verse', bars: 8, intensity: 0.8 },
+      { name: 'Chorus', bars: 8, intensity: 0.9 },
+      { name: 'Heavy Outro', bars: 8, intensity: 1.0, breakdown: true },
+    ],
+  },
+  {
+    index: 15,
+    id: 'have-faith-in-me',
+    title: 'Have Faith in Me',
+    album: 'Homesick',
+    year: 2009,
+    bpm: 132,
+    durationSec: 191,
+    tuning: 'Drop D',
+    signatureMoment: 'Clima arrepiante antes do bis — 3 câmeras diferentes da pista registrando o coro do público.',
+    waveformSeed: 1515,
+    cameras: [
+      {
+        id: 'mike-faith',
+        youtubeId: '0FFaoMyS2VM',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Registro principal (09/06/2011)',
+        durationSec: 191,
+      },
+      {
+        id: 'carol-faith',
+        youtubeId: 'n19ZO3MBqaE',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 2 · Pista Esquerda',
+        angleNote: 'Segundo ângulo (09/06/2011)',
+        durationSec: 174,
+      },
+      {
+        id: 'teeka-faith',
+        youtubeId: 'b1dTFpC3jd0',
+        uploader: 'teeka31',
+        label: 'Cam 3 · Pista Fundo',
+        angleNote: 'Visão ampla da plateia (09/06/2011)',
+        durationSec: 190,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Warm Indigo', primary: '#6366f1', secondary: '#38bdf8', accent: '#fde047', intensity: 1.0, strobe: 0.0, mosh: 0.45, blinders: false, fogDensity: 0.03 },
+      { at: 0.4, label: 'Chorus Glow', primary: '#f59e0b', secondary: '#38bdf8', accent: '#ffffff', intensity: 1.3, strobe: 0.05, mosh: 0.65, blinders: true, fogDensity: 0.025 },
+      { at: 0.78, label: 'Final Chorus', primary: '#fbbf24', secondary: '#ec4899', accent: '#ffffff', intensity: 1.4, strobe: 0.1, mosh: 0.75, blinders: true, fogDensity: 0.025 },
+    ],
+    sections: [
+      { name: 'Intro', bars: 4, intensity: 0.55 },
+      { name: 'Verse', bars: 8, intensity: 0.65 },
+      { name: 'Chorus', bars: 8, intensity: 0.85 },
+      { name: 'Bridge', bars: 6, intensity: 0.7 },
+      { name: 'Final Chorus', bars: 8, intensity: 0.9 },
+    ],
+  },
+  {
+    index: 16,
+    id: 'if-it-means-a-lot-to-you',
+    title: 'If It Means a Lot to You (Bis)',
+    album: 'Homesick',
+    year: 2009,
+    bpm: 112,
+    durationSec: 271,
+    tuning: 'Eb Standard',
+    signatureMoment: 'Violão acústico, celulares e isqueiros iluminando o Carioca Club até a explosão do "LA LA LA" no final!',
+    waveformSeed: 1616,
+    cameras: [
+      {
+        id: 'carol-means',
+        youtubeId: 'C0i2rpozKT8',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 1 · Pista Centro',
+        angleNote: 'Áudio emocionante do coro do público (09/06/2011)',
+        durationSec: 271,
+      },
+      {
+        id: 'juan-means',
+        youtubeId: 'TYDqfBVCqeI',
+        uploader: 'Juan Ricardo',
+        label: 'Cam 2 · Pista Lateral',
+        angleNote: 'Filmagem completa com final explosivo (09/06/2011)',
+        durationSec: 289,
+      },
+      {
+        id: 'denis-means',
+        youtubeId: '7Ck5A4tqL6g',
+        uploader: 'Denis Soares',
+        label: 'Cam 3 · Mezanino / Fundo',
+        angleNote: 'Visão aberta do mar de braços no Carioca Club (09/06/2011)',
+        durationSec: 238,
+      },
+      {
+        id: 'leoo-means',
+        youtubeId: '4tNVkr1BqL4',
+        uploader: 'leoosays',
+        label: 'Cam 4 · Extended Encore',
+        angleNote: 'Inclui fala do Jeremy antes da música (09/06/2011)',
+        durationSec: 322,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'Acoustic Spotlight', primary: '#f59e0b', secondary: '#1e3a8a', accent: '#fef3c7', intensity: 0.72, strobe: 0.0, mosh: 0.12, blinders: false, fogDensity: 0.036 },
+      { at: 0.55, label: 'Lights Up Singalong', primary: '#fbbf24', secondary: '#60a5fa', accent: '#ffffff', intensity: 0.95, strobe: 0.0, mosh: 0.25, blinders: false, fogDensity: 0.03 },
+      { at: 0.76, label: 'Full Band Explosion (LA LA LA!)', primary: '#ffffff', secondary: '#f59e0b', accent: '#f43f5e', intensity: 1.6, strobe: 0.35, mosh: 0.9, blinders: true, fogDensity: 0.028 },
+    ],
+    sections: [
+      { name: 'Acoustic', bars: 8, intensity: 0.3, acoustic: true },
+      { name: 'Verse 2', bars: 8, intensity: 0.4, acoustic: true },
+      { name: 'Build', bars: 6, intensity: 0.65 },
+      { name: 'LA LA LA Explosion', bars: 10, intensity: 1.0 },
+    ],
+  },
+  {
+    index: 17,
+    id: 'the-downfall-of-us-all',
+    title: 'The Downfall of Us All (Encerramento)',
+    album: 'Homesick',
+    year: 2009,
+    bpm: 176,
+    durationSec: 303,
+    tuning: 'Drop C',
+    signatureMoment: '"DA-DA-DA-DA-DA-DA-DA-DA-DA-DA-DA... LET\'S GO!" — Encerramento histórico da estreia em São Paulo!',
+    waveformSeed: 1717,
+    cameras: [
+      {
+        id: 'mike-downfall',
+        youtubeId: '8howVJMdTkw',
+        uploader: 'Mike William',
+        label: 'Cam 1 · Grade',
+        angleNote: 'Encerramento completo com despedida (09/06/2011)',
+        durationSec: 303,
+      },
+      {
+        id: 'carol-downfall',
+        youtubeId: 'TBhVMFAnr_A',
+        uploader: 'Carolina Gomes',
+        label: 'Cam 2 · Pista Centro',
+        angleNote: 'Visão frontal da banda e pista pulando (09/06/2011)',
+        durationSec: 228,
+      },
+      {
+        id: 'juan-downfall',
+        youtubeId: 'Y0l0j35o8i0',
+        uploader: 'Juan Ricardo',
+        label: 'Cam 3 · Pista Direita',
+        angleNote: 'Ângulo alternativo do encerramento (09/06/2011)',
+        durationSec: 229,
+      },
+    ],
+    cues: [
+      { at: 0.0, label: 'DA-DA-DA Acapella', primary: '#38bdf8', secondary: '#ffffff', accent: '#f43f5e', intensity: 1.15, strobe: 0.15, mosh: 0.55, blinders: true, fogDensity: 0.03 },
+      { at: 0.12, label: "LET'S GO! Drop", primary: '#ffffff', secondary: '#ef4444', accent: '#fde047', intensity: 1.65, strobe: 0.85, mosh: 1.0, blinders: true, fogDensity: 0.032 },
+      { at: 0.45, label: 'Chorus Anthem', primary: '#22d3ee', secondary: '#ec4899', accent: '#fde047', intensity: 1.45, strobe: 0.25, mosh: 0.9, blinders: true, fogDensity: 0.026 },
+      { at: 0.74, label: 'Final Breakdown & Farewell', primary: '#f43f5e', secondary: '#ffffff', accent: '#38bdf8', intensity: 1.65, strobe: 0.75, mosh: 1.0, blinders: true, fogDensity: 0.038 },
+    ],
+    sections: [
+      { name: 'DA-DA-DA!', bars: 4, intensity: 0.7 },
+      { name: "LET'S GO!", bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Verse', bars: 8, intensity: 0.85 },
+      { name: 'Chorus', bars: 8, intensity: 0.95 },
+      { name: 'Breakdown', bars: 8, intensity: 1.0, breakdown: true },
+      { name: 'Finale', bars: 8, intensity: 1.0 },
+    ],
+  },
+];
+
+export const TOTAL_SHOW_SECONDS = SETLIST.reduce((acc, t) => acc + t.durationSec, 0);
+
+export function formatTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+export function getCueAtProgress(track: TrackItem, progress: number): LightingCue {
+  const p = Math.max(0, Math.min(1, progress));
+  let active = track.cues[0];
+  for (const cue of track.cues) {
+    if (p >= cue.at) active = cue;
+  }
+  return active;
+}
+
+export function generateWaveformBars(seed: number, count: number): number[] {
+  const bars: number[] = [];
+  let s = seed * 9301 + 49297;
+  for (let i = 0; i < count; i++) {
+    s = (s * 9301 + 49297) % 233280;
+    const r = s / 233280;
+    const envelope = Math.sin((i / count) * Math.PI) * 0.45 + 0.55;
+    const burst = i % 11 === 0 || i % 17 === 0 ? 1.25 : 1.0;
+    bars.push(Math.min(1, Math.max(0.16, (0.28 + r * 0.65) * envelope * burst)));
+  }
+  return bars;
+}
