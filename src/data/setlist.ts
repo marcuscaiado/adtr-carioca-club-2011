@@ -6,6 +6,17 @@ export interface FanCamera {
   angleNote: string;
   durationSec: number;
   startOffsetSec?: number;
+  /** Matching 3D Carioca Club perspective so Compare mode puts you in this fan's shoes */
+  stagePreset?: 'front' | 'pit' | 'mezanino' | 'stageLeft' | 'drums' | 'orbit';
+}
+
+export function inferFanStagePreset(cam: FanCamera): 'front' | 'pit' | 'mezanino' | 'stageLeft' {
+  if (cam.stagePreset && cam.stagePreset !== 'drums' && cam.stagePreset !== 'orbit') return cam.stagePreset;
+  const txt = `${cam.label} ${cam.angleNote}`.toLowerCase();
+  if (txt.includes('mezanino') || txt.includes('fundo')) return 'mezanino';
+  if (txt.includes('lateral') || txt.includes('esquerda')) return 'stageLeft';
+  if (txt.includes('grade') || txt.includes('close')) return 'front';
+  return 'pit';
 }
 
 export interface LightingCue {

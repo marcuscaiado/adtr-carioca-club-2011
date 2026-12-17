@@ -134,7 +134,7 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
           </p>
         </div>
 
-        <button type="button" className="pill-btn" onClick={onBackToShow}>
+        <button type="button" className="pill-btn" style={{ whiteSpace: 'nowrap', flexShrink: 0 }} onClick={onBackToShow}>
           <ArrowLeft size={15} /> Voltar ao Palco 3D
         </button>
       </div>
@@ -147,6 +147,7 @@ export const StageRigStudio: React.FC<StageRigStudioProps> = ({
             className="play-btn"
             style={{ background: '#ef4444', color: '#fff', boxShadow: '0 0 24px rgba(239,68,68,0.45)' }}
             onClick={onTogglePlay}
+            aria-label={isPlaying ? 'Pausar sequenciador' : 'Tocar sequenciador'}
           >
             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
           </button>

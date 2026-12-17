@@ -81,8 +81,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
-  background: linear-gradient(180deg, rgba(4, 4, 7, 0.88) 0%, rgba(4, 4, 7, 0.35) 65%, transparent 100%);
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, rgba(4, 4, 7, 0.9) 0%, rgba(4, 4, 7, 0.35) 68%, transparent 100%);
   pointer-events: none;
 }
 
@@ -93,17 +94,19 @@ button:focus-visible {
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand-emblem {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(239, 68, 68, 0.05));
   border: 1px solid rgba(239, 68, 68, 0.6);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   box-shadow: 0 0 22px rgba(239, 68, 68, 0.25);
 }
 
@@ -111,59 +114,65 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .brand-kicker {
   font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.22em;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
   color: rgba(248, 250, 252, 0.65);
   text-transform: uppercase;
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: #fff;
+  white-space: nowrap;
 }
 
 .brand-date-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: 8px;
-  padding: 4px 10px;
+  margin-left: 4px;
+  padding: 4px 9px;
   border-radius: 999px;
   background: rgba(239, 68, 68, 0.14);
   border: 1px solid rgba(239, 68, 68, 0.4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: #fca5a5;
+  white-space: nowrap;
 }
 
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: rgba(15, 16, 22, 0.72);
+  background: rgba(15, 16, 22, 0.74);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  color: rgba(248, 250, 252, 0.9);
+  color: rgba(248, 250, 252, 0.92);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.18s ease;
 }
 
@@ -280,6 +289,26 @@ button:focus-visible {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
 }
 
+.compare-video-frame iframe,
+.compare-video-frame .yt-host-inner {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+}
+
+.yt-hidden-frame {
+  width: 320px;
+  height: 180px;
+}
+
+.yt-hidden-frame iframe,
+.yt-hidden-frame .yt-host-inner {
+  width: 320px !important;
+  height: 180px !important;
+}
+
 .compare-meta-bar {
   display: flex;
   align-items: center;
@@ -371,15 +400,15 @@ button:focus-visible {
   margin-top: 1px;
 }
 
-/* Hidden offscreen YouTube audio player when Compare is OFF */
+/* Hidden offscreen YouTube audio player when Compare is OFF (kept >= 200px offscreen so YT API never throttles) */
 .yt-audio-hidden {
   position: fixed;
-  width: 2px;
-  height: 2px;
+  width: 320px;
+  height: 180px;
   opacity: 0.001;
   pointer-events: none;
   bottom: 0;
-  left: 0;
+  left: -9999px;
   z-index: -1;
 }
 
@@ -390,30 +419,31 @@ button:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 45;
-  height: 88px;
-  padding: 0 24px;
-  display: grid;
-  grid-template-columns: auto minmax(210px, 280px) 1fr auto;
+  height: 84px;
+  padding: 0 20px;
+  display: flex;
   align-items: center;
-  gap: 20px;
-  background: linear-gradient(0deg, rgba(4, 4, 7, 0.96) 0%, rgba(4, 4, 7, 0.84) 70%, transparent 100%);
+  gap: 16px;
+  background: linear-gradient(0deg, rgba(4, 4, 7, 0.97) 0%, rgba(4, 4, 7, 0.86) 72%, transparent 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .transport-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .play-btn {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #ffffff;
   color: #09090d;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   box-shadow: 0 0 28px rgba(255, 255, 255, 0.28);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
@@ -428,8 +458,8 @@ button:focus-visible {
 }
 
 .skip-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -443,11 +473,12 @@ button:focus-visible {
 }
 
 .track-meta {
-  min-width: 0;
+  flex: 0 1 220px;
+  min-width: 140px;
 }
 
 .track-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
@@ -458,11 +489,12 @@ button:focus-visible {
 .track-sub {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
   font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .track-num {
@@ -472,34 +504,39 @@ button:focus-visible {
 
 /* Waveform Scrubber */
 .waveform-wrap {
+  flex: 1 1 200px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  gap: 10px;
+  min-width: 120px;
+  overflow: hidden;
 }
 
 .time-code {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
-  min-width: 44px;
+  min-width: 38px;
+  flex-shrink: 0;
   text-align: center;
 }
 
 .waveform-track {
   position: relative;
   flex: 1;
-  height: 40px;
+  min-width: 0;
+  height: 38px;
   display: flex;
   align-items: center;
   gap: 2px;
   cursor: pointer;
   padding: 4px 0;
+  overflow: hidden;
 }
 
 .waveform-bar {
-  flex: 1;
-  min-width: 2px;
+  flex: 1 1 0;
+  min-width: 1px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);
   transition: background 0.1s ease, transform 0.15s ease;
@@ -517,7 +554,8 @@ button:focus-visible {
 .transport-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .audio-source-toggle {
@@ -613,18 +651,20 @@ button:focus-visible {
 .studio-shell {
   position: relative;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: #090a0f;
   overflow-y: auto;
-  padding-top: 72px;
-  padding-bottom: 24px;
+  padding-top: 68px;
+  padding-bottom: 28px;
 }
 
 .studio-hero {
   position: relative;
-  height: 185px;
-  margin: 0 24px 18px;
+  min-height: 148px;
+  flex-shrink: 0;
+  margin: 0 24px 14px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -632,12 +672,14 @@ button:focus-visible {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 22px 26px;
+  gap: 16px;
+  padding: 18px 24px;
 }
 
 .studio-transport {
-  margin: 0 24px 16px;
-  padding: 14px 20px;
+  flex-shrink: 0;
+  margin: 0 24px 14px;
+  padding: 12px 18px;
   border-radius: 14px;
   background: #101219;
   border: 1px solid var(--border);
@@ -649,7 +691,8 @@ button:focus-visible {
 }
 
 .studio-daw {
-  margin: 0 24px 18px;
+  flex-shrink: 0;
+  margin: 0 24px 16px;
   border-radius: 14px;
   background: #0d0f15;
   border: 1px solid var(--border);
@@ -658,14 +701,14 @@ button:focus-visible {
 
 .daw-header-row {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 280px 1fr;
   border-bottom: 1px solid var(--border);
   background: #12141d;
 }
 
 .daw-sections-bar {
   display: flex;
-  height: 40px;
+  height: 38px;
 }
 
 .daw-section-cell {
@@ -703,9 +746,9 @@ button:focus-visible {
 
 .daw-track-row {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 280px 1fr;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  min-height: 52px;
+  min-height: 48px;
 }
 
 .daw-track-controls {
@@ -781,6 +824,7 @@ button:focus-visible {
 }
 
 .studio-bottom-grid {
+  flex-shrink: 0;
   margin: 0 24px;
   display: grid;
   grid-template-columns: 1.5fr 1fr;

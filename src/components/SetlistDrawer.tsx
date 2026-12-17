@@ -84,15 +84,17 @@ export const SetlistDrawer: React.FC<SetlistDrawerProps> = ({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 8,
+                      gap: 6,
                       marginTop: 3,
                       fontSize: 11,
                       color: '#94a3b8',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
                     }}
                   >
-                    <span>{track.album}</span>
-                    <span>·</span>
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>{track.bpm} BPM</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{track.album}</span>
+                    <span style={{ flexShrink: 0 }}>·</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', flexShrink: 0 }}>{track.bpm} BPM</span>
                     {track.cameras.length > 1 && (
                       <span
                         style={{
@@ -100,6 +102,7 @@ export const SetlistDrawer: React.FC<SetlistDrawerProps> = ({
                           alignItems: 'center',
                           gap: 3,
                           color: '#38bdf8',
+                          flexShrink: 0,
                         }}
                       >
                         <Camera size={11} /> {track.cameras.length} cams
@@ -112,6 +115,7 @@ export const SetlistDrawer: React.FC<SetlistDrawerProps> = ({
                           alignItems: 'center',
                           gap: 2,
                           color: '#fb923c',
+                          flexShrink: 0,
                         }}
                       >
                         <Flame size={11} />

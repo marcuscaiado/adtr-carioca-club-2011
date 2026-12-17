@@ -21,6 +21,7 @@ import {
   formatTime,
   generateWaveformBars,
   getCueAtProgress,
+  inferFanStagePreset,
   SETLIST,
   SHOW_META,
   TrackItem,
@@ -70,6 +71,7 @@ export function App() {
   const [seekRequest, setSeekRequest] = useState<{ time: number; seq: number } | null>(null);
 
   const [crowdAnimated, setCrowdAnimated] = useState<boolean>(true);
+  const [syncFanPov, setSyncFanPov] = useState<boolean>(true);
   const [volume, setVolume] = useState<number>(0.85);
   const [muted, setMuted] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -90,7 +92,7 @@ export function App() {
   const activeFanCam = currentTrack.cameras[selectedCameraIdx] ?? currentTrack.cameras[0];
   const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const activeCue = useMemo(() => getCueAtProgress(currentTrack, progress), [currentTrack, progress]);
-  const waveformBars = useMemo(() => generateWaveformBars(currentTrack.waveformSeed, 72), [currentTrack.waveformSeed]);
+  const waveformBars = useMemo(() => generateWaveformBars(currentTrack.waveformSeed, 48), [currentTrack.waveformSeed]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -116,6 +118,13 @@ export function App() {
       synth?.dispose();
     };
   }, []);
+
+  // Automatically fly 3D camera into the active fan's perspective whenever Compare + Sync POV is on
+  useEffect(() => {
+    if (compareMode && syncFanPov) {
+      setCameraPreset(inferFanStagePreset(activeFanCam));
+    }
+  }, [compareMode, syncFanPov, activeFanCam]);
 
   // Push live state to Three.js scene
   useEffect(() => {
@@ -400,7 +409,13 @@ export function App() {
           muted={muted}
           seekRequest={seekRequest}
           selectedCameraIndex={selectedCameraIdx}
-          onSelectCamera={(idx) => setSelectedCameraIdx(idx)}
+          onSelectCamera={(idx) => {
+            setSelectedCameraIdx(idx);
+            if (syncFanPov) {
+              const targetCam = currentTrack.cameras[idx] ?? currentTrack.cameras[0];
+              setCameraPreset(inferFanStagePreset(targetCam));
+            }
+          }}
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleNextTrack}
           onPlayStateSync={(playing) => {
@@ -481,6 +496,42 @@ export function App() {
                   <Columns2 size={15} /> Abrir com Compare
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* Live Synced Fan POV Indicator when Compare split-screen is open */}
+          {compareMode && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 74,
+                right: 20,
+                zIndex: 26,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '6px 12px',
+                borderRadius: 999,
+                background: 'rgba(10, 11, 16, 0.78)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(239, 68, 68, 0.45)',
+                fontSize: 11.5,
+                color: '#f8fafc',
+              }}
+            >
+              <span className="live-dot" />
+              <span>
+                POV 3D · <strong>{activeFanCam.uploader}</strong> ({currentCamMeta.label})
+              </span>
+              <button
+                type="button"
+                className={`cam-chip ${syncFanPov ? 'active' : ''}`}
+                style={{ padding: '2px 8px', fontSize: 10 }}
+                onClick={() => setSyncFanPov((v) => !v)}
+                title="Sincronizar automaticamente o ângulo 3D com a perspectiva de cada vídeo de fã"
+              >
+                {syncFanPov ? 'Auto POV: ON' : 'Auto POV: OFF'}
+              </button>
             </div>
           )}
 

@@ -256,14 +256,8 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
         </div>
       )}
 
-      <div className={compareMode ? 'compare-video-frame' : undefined}>
-        <div
-          ref={hostRef}
-          style={{
-            width: compareMode ? '100%' : '2px',
-            height: compareMode ? '100%' : '2px',
-          }}
-        />
+      <div className={compareMode ? 'compare-video-frame' : 'yt-hidden-frame'}>
+        <div ref={hostRef} className="yt-host-inner" />
         {compareMode && !ytReady && (
           <div
             style={{
