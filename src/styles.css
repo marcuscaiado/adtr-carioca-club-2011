@@ -701,7 +701,7 @@ button:focus-visible {
 
 .daw-header-row {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 312px 1fr;
   border-bottom: 1px solid var(--border);
   background: #12141d;
 }
@@ -746,7 +746,7 @@ button:focus-visible {
 
 .daw-track-row {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 312px 1fr;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   min-height: 48px;
 }
@@ -931,6 +931,12 @@ button:focus-visible {
   font-size: 13px;
   font-weight: 500;
   backdrop-filter: blur(12px);
+}
+
+@media (max-width: 1120px) {
+  .brand-date-badge {
+    display: none;
+  }
 }
 
 /* Responsive */

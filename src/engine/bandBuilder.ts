@@ -477,23 +477,23 @@ export function createCrowdSilhouetteGeo(): THREE.BufferGeometry {
  */
 export function createCrowdHandGeo(): THREE.BufferGeometry {
   const shape = new THREE.Shape();
-  shape.moveTo(-0.045, 0);
-  shape.lineTo(-0.055, 0.36);
-  // Subtle rock-horns / raised hand flare
-  shape.lineTo(-0.09, 0.48);
-  shape.lineTo(-0.055, 0.56);
-  shape.lineTo(-0.025, 0.47);
-  shape.lineTo(0.025, 0.47);
-  shape.lineTo(0.055, 0.56);
-  shape.lineTo(0.09, 0.48);
-  shape.lineTo(0.055, 0.36);
-  shape.lineTo(0.045, 0);
+  shape.moveTo(-0.028, 0);
+  shape.lineTo(-0.032, 0.32);
+  // Subtle natural human hand / rock-horns silhouette
+  shape.lineTo(-0.048, 0.42);
+  shape.lineTo(-0.036, 0.48);
+  shape.lineTo(-0.018, 0.42);
+  shape.lineTo(0.016, 0.42);
+  shape.lineTo(0.034, 0.48);
+  shape.lineTo(0.046, 0.42);
+  shape.lineTo(0.032, 0.32);
+  shape.lineTo(0.028, 0);
   shape.closePath();
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.045,
+    depth: 0.032,
     bevelEnabled: false,
   });
-  geo.translate(0, 0, -0.022);
+  geo.translate(0, 0, -0.016);
   return geo;
 }

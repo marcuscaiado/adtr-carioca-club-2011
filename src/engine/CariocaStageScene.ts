@@ -26,8 +26,8 @@ export interface CameraPreset {
 export const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'front',
-    label: 'Grade / Front Row',
-    subtitle: 'Colado na grade, olhando pro Jeremy e Kevin (#12)',
+    label: 'Grade',
+    subtitle: 'Front row colado na grade olhando pro Jeremy e Kevin (#12)',
     position: [0.35, 2.15, 7.6],
     target: [0, 2.85, -3.5],
   },
@@ -125,8 +125,8 @@ const BEAM_FRAGMENT_SHADER = /* glsl */ `
     float haze = 0.80 + 0.20 * sin(vUv.y * 10.0 - uTime * 2.4 + uPhase)
                       * cos(vUv.x * 14.0 + uTime * 0.9);
 
-    float alpha = fadeLength * fresnel * haze * uIntensity * 0.62;
-    gl_FragColor = vec4(uColor * (1.25 + along * 0.65), clamp(alpha, 0.0, 0.92));
+    float alpha = fadeLength * fresnel * haze * uIntensity * 0.72;
+    gl_FragColor = vec4(uColor * (1.35 + along * 0.75), clamp(alpha, 0.0, 0.94));
   }
 `;
 
