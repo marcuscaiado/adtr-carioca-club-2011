@@ -287,6 +287,59 @@ export function createKickDrumHeadTexture(): THREE.CanvasTexture {
 }
 
 /**
+ * Generates the iconic Carioca Club front stage apron banner ("Carioca Club · www.cariocaclub.com.br")
+ * clearly visible along the stage edge in Mike William's June 9, 2011 footage!
+ */
+export function createCariocaApronTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#0e0f13';
+  ctx.fillRect(0, 0, 1024, 128);
+
+  // Subtle top & bottom trim
+  ctx.fillStyle = '#27272f';
+  ctx.fillRect(0, 0, 1024, 6);
+  ctx.fillRect(0, 122, 1024, 6);
+
+  // Repeating Carioca Club badge + website URL
+  for (let i = 0; i < 4; i++) {
+    const x = i * 256 + 128;
+
+    // Warm oval emblem
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.ellipse(x - 54, 44, 24, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'italic 700 11px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Carioca', x - 54, 44);
+
+    // Classic red cursive Carioca Club accent
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'italic 700 22px Georgia, serif';
+    ctx.fillText('Carioca', x + 46, 52);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 10px "Chakra Petch", sans-serif';
+    ctx.fillText('CLUB', x + 84, 62);
+
+    // Website strip
+    ctx.fillStyle = '#d97706';
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillText('www.cariocaclub.com.br', x - 18, 92);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
  * Soft radial glow sprite for stage lights, blinders, and camera screens.
  */
 export function createGlowTexture(): THREE.CanvasTexture {

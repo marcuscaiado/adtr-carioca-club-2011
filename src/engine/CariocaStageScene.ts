@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { LightingCue } from '../data/setlist';
+import { CustomCameraView, LightingCue } from '../data/setlist';
 import {
   createBackdropTexture,
+  createCariocaApronTexture,
   createGlowTexture,
   createKickDrumHeadTexture,
   createMarshallCabTexture,
@@ -21,50 +22,57 @@ export interface CameraPreset {
   subtitle: string;
   position: [number, number, number];
   target: [number, number, number];
+  fov: number;
 }
 
 export const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'front',
     label: 'Grade',
-    subtitle: 'Front row colado na grade olhando pro Jeremy e Kevin (#12)',
-    position: [0.35, 2.15, 7.6],
-    target: [0, 2.85, -3.5],
+    subtitle: 'Colado na grade (câmera erguida olhando pro palco)',
+    position: [0.45, 1.98, 4.35],
+    target: [0.2, 2.85, -2.0],
+    fov: 42,
   },
   {
     id: 'pit',
     label: 'Mosh Pit',
-    subtitle: 'No meio da roda na pista do Carioca Club',
-    position: [-1.1, 1.95, 11.4],
-    target: [0, 2.75, -3.2],
+    subtitle: 'Pista centro acima das cabeças, visão real do show',
+    position: [-0.65, 2.22, 5.8],
+    target: [0.1, 2.85, -2.4],
+    fov: 44,
   },
   {
     id: 'mezanino',
     label: 'Mezanino',
-    subtitle: 'Vista elevada clássica do andar superior',
-    position: [6.4, 5.8, 12.2],
-    target: [0, 2.3, -2.6],
+    subtitle: 'Mezanino direito real do Carioca Club (ângulo Mike William)',
+    position: [6.8, 3.85, 5.1],
+    target: [-0.7, 2.55, -2.2],
+    fov: 46,
   },
   {
     id: 'stageLeft',
-    label: 'Palco · Lado Neil',
-    subtitle: 'Atrás dos Marshalls vendo banda e pista lotada',
-    position: [-6.4, 3.0, -1.8],
-    target: [1.6, 2.2, 1.4],
+    label: 'Pista Esq.',
+    subtitle: 'Lateral esquerda olhando em diagonal pro palco inteiro',
+    position: [-3.9, 3.05, 7.6],
+    target: [0.45, 2.9, -2.6],
+    fov: 46,
   },
   {
     id: 'drums',
     label: 'Bateria · POV Alex',
     subtitle: 'Atrás do kit olhando pro mar de gente',
-    position: [0.2, 3.6, -5.2],
-    target: [0, 1.8, 8.5],
+    position: [0.2, 3.55, -5.2],
+    target: [0, 1.85, 8.5],
+    fov: 54,
   },
   {
     id: 'orbit',
     label: 'Órbita Livre',
     subtitle: 'Arraste para girar · Scroll para zoom',
-    position: [-3.8, 3.8, 12.8],
+    position: [-3.8, 3.8, 11.2],
     target: [0, 2.5, -2.2],
+    fov: 50,
   },
 ];
 
@@ -136,6 +144,7 @@ export interface StageStateInput {
   cue: LightingCue;
   crowdAnimated: boolean;
   cameraPreset: CameraPresetId;
+  customCameraView?: CustomCameraView | null;
   strobeFlashOverride?: number;
 }
 
@@ -176,8 +185,9 @@ export class CariocaStageScene {
   private targetAccent = new THREE.Color('#ffffff');
 
   // Camera smoothing + Free orbit
-  private camPos = new THREE.Vector3(0.35, 2.15, 7.6);
-  private camTarget = new THREE.Vector3(0, 2.85, -3.5);
+  private camPos = new THREE.Vector3(0.45, 1.98, 4.35);
+  private camTarget = new THREE.Vector3(0.2, 2.85, -2.0);
+  private curFov = 44;
   private orbitTheta = -0.22;
   private orbitPhi = 1.32;
   private orbitRadius = 14.2;
@@ -398,6 +408,23 @@ export class CariocaStageScene {
     stageDeck.position.set(0, 0.675, -3.2);
     stageDeck.receiveShadow = true;
     this.scene.add(stageDeck);
+
+    // Authentic Carioca Club stage apron banner ("www.cariocaclub.com.br" — seen in 09/06/2011 footage!)
+    const apronTex = createCariocaApronTexture();
+    const apron = new THREE.Mesh(
+      new THREE.PlaneGeometry(14.8, 1.15),
+      new THREE.MeshStandardMaterial({ map: apronTex, roughness: 0.72, metalness: 0.08 }),
+    );
+    apron.position.set(0, 0.72, 1.12);
+    this.scene.add(apron);
+
+    // Warm rustic wood paneling flanking stage right wall (clearly visible behind right truss in Mike William's footage!)
+    const woodWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 5.2, 4.2),
+      new THREE.MeshStandardMaterial({ color: '#5c3c24', roughness: 0.85, metalness: 0.05 }),
+    );
+    woodWall.position.set(7.6, 3.2, -1.8);
+    this.scene.add(woodWall);
 
     // Stage front edge trim + barrier rail (a grade!)
     const barrierMat = new THREE.MeshStandardMaterial({
@@ -998,24 +1025,27 @@ export class CariocaStageScene {
           : 0;
       const sway = isAcoustic ? Math.sin(this.elapsed * 1.8 + a.phase) * 0.14 : 0;
 
-      // Sculpted Upper-Body + Head Silhouette
-      this.dummy.position.set(x + sway, a.height * 0.48 + jump, z);
+      // Sculpted Upper-Body + Head Silhouette (kept naturally below raised handheld camera height so stage stays clear!)
+      const distToCam = Math.hypot(x - this.camPos.x, z - this.camPos.z);
+      const lensClearance = distToCam < 1.55 && this.camPos.y < 2.6 ? 0.0 : 1.0;
+
+      this.dummy.position.set(x + sway, a.height * 0.44 + jump, z);
       this.dummy.rotation.set(0, a.yaw, sway * 0.5);
-      this.dummy.scale.set(a.widthScale, a.height / 1.68, a.widthScale);
+      this.dummy.scale.set(a.widthScale * lensClearance, (a.height / 1.78) * lensClearance, a.widthScale * lensClearance);
       this.dummy.updateMatrix();
       this.crowdSilhouetteMesh.setMatrixAt(i, this.dummy.matrix);
 
       // Raised Rock-Horns / Clapping Hands
-      const raiseProb = isAcoustic ? 0.52 : 0.28 + moshAmt * 0.48;
-      if (a.armUp < raiseProb) {
+      const raiseProb = isAcoustic ? 0.48 : 0.25 + moshAmt * 0.44;
+      if (a.armUp < raiseProb && lensClearance > 0.5) {
         const side = i % 2 === 0 ? 1 : -1;
         this.dummy.position.set(
-          x + side * 0.2 + sway * 1.3,
-          a.height * 0.86 + jump + halfBeat * 0.07 * moshAmt,
+          x + side * 0.18 + sway * 1.2,
+          a.height * 0.8 + jump + halfBeat * 0.06 * moshAmt,
           z,
         );
         this.dummy.rotation.set(0.1, a.yaw, -side * (0.18 + Math.sin(a.phase) * 0.12) + sway);
-        this.dummy.scale.set(0.95, 0.95, 0.95);
+        this.dummy.scale.set(0.85, 0.85, 0.85);
       } else {
         this.dummy.scale.set(0, 0, 0);
       }
@@ -1061,32 +1091,47 @@ export class CariocaStageScene {
     // Subtle rising stage haze drift
     this.hazeParticles.rotation.y = this.elapsed * 0.02;
 
-    // Camera transition / Orbit / Subtle pit energy shake
+    // Camera transition / Orbit / Calibrated Fan POV & Optical Lens FOV
     const targetCamPos = new THREE.Vector3();
     const targetLookAt = new THREE.Vector3();
+    let targetFov = 46;
 
     if (this.state.cameraPreset === 'orbit') {
       targetLookAt.set(0, 2.5, -2.0);
+      targetFov = 50;
       targetCamPos.set(
         targetLookAt.x + this.orbitRadius * Math.sin(this.orbitPhi) * Math.sin(this.orbitTheta),
         Math.max(1.2, targetLookAt.y + this.orbitRadius * Math.cos(this.orbitPhi)),
         targetLookAt.z + this.orbitRadius * Math.sin(this.orbitPhi) * Math.cos(this.orbitTheta),
       );
+    } else if (this.state.customCameraView) {
+      targetCamPos.set(...this.state.customCameraView.position);
+      targetLookAt.set(...this.state.customCameraView.target);
+      targetFov = this.state.customCameraView.fov;
+
+      const shakeAmt = this.state.isPlaying ? 0.032 * (0.35 + moshAmt * 0.85) : 0.008;
+      targetCamPos.x += Math.sin(this.elapsed * 2.1) * shakeAmt;
+      targetCamPos.y += Math.cos(this.elapsed * 2.8) * shakeAmt * 0.8 + beatKick * 0.025 * moshAmt;
     } else {
       const preset = CAMERA_PRESETS.find((p) => p.id === this.state.cameraPreset) ?? CAMERA_PRESETS[0];
       targetCamPos.set(...preset.position);
       targetLookAt.set(...preset.target);
+      targetFov = preset.fov;
 
-      // Gentle handheld concert camera breathing + pit shake during breakdowns
       const shakeAmt = this.state.isPlaying
-        ? (this.state.cameraPreset === 'pit' ? 0.11 : 0.04) * (0.3 + moshAmt * 0.9)
-        : 0.01;
+        ? (this.state.cameraPreset === 'pit' ? 0.075 : 0.032) * (0.3 + moshAmt * 0.85)
+        : 0.008;
       targetCamPos.x += Math.sin(this.elapsed * 1.9) * shakeAmt;
-      targetCamPos.y += Math.cos(this.elapsed * 2.7) * shakeAmt * 0.8 + beatKick * 0.04 * moshAmt;
+      targetCamPos.y += Math.cos(this.elapsed * 2.7) * shakeAmt * 0.8 + beatKick * 0.03 * moshAmt;
     }
 
     this.camPos.lerp(targetCamPos, Math.min(1, dt * 4.5));
     this.camTarget.lerp(targetLookAt, Math.min(1, dt * 4.5));
+    this.curFov = THREE.MathUtils.lerp(this.curFov, targetFov, Math.min(1, dt * 4.5));
+    if (Math.abs(this.camera.fov - this.curFov) > 0.05) {
+      this.camera.fov = this.curFov;
+      this.camera.updateProjectionMatrix();
+    }
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camTarget);
 

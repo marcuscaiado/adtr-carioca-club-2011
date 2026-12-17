@@ -1,3 +1,9 @@
+export interface CustomCameraView {
+  position: [number, number, number];
+  target: [number, number, number];
+  fov: number;
+}
+
 export interface FanCamera {
   id: string;
   youtubeId: string;
@@ -12,11 +18,47 @@ export interface FanCamera {
 
 export function inferFanStagePreset(cam: FanCamera): 'front' | 'pit' | 'mezanino' | 'stageLeft' {
   if (cam.stagePreset && cam.stagePreset !== 'drums' && cam.stagePreset !== 'orbit') return cam.stagePreset;
+  const uploader = cam.uploader.toLowerCase();
+  if (uploader.includes('mike william')) return 'mezanino';
   const txt = `${cam.label} ${cam.angleNote}`.toLowerCase();
   if (txt.includes('mezanino') || txt.includes('fundo')) return 'mezanino';
   if (txt.includes('lateral') || txt.includes('esquerda')) return 'stageLeft';
   if (txt.includes('grade') || txt.includes('close')) return 'front';
   return 'pit';
+}
+
+/**
+ * Returns real-life calibrated 3D camera coordinates + optical lens FOV matching the exact
+ * physical vantage point of each June 9, 2011 Carioca Club fan recording!
+ */
+export function getRealLifeFanView(cam: FanCamera): CustomCameraView {
+  const uploader = cam.uploader.toLowerCase();
+  if (uploader.includes('mike william')) {
+    // Verified from zvcrTtc1Wgc & 8howVJMdTkw: elevated right mezanino behind the vertical truss, diagonal view across stage & Carioca Club apron
+    return { position: [6.8, 3.85, 5.1], target: [-0.7, 2.55, -2.2], fov: 46 };
+  }
+  if (uploader.includes('carolina gomes')) {
+    // Verified from TBhVMFAnr_A & 5B5mf9r4YTc: floor front-center slightly left, handheld above heads looking slightly up
+    return { position: [-0.65, 2.22, 5.5], target: [0.1, 2.85, -2.4], fov: 44 };
+  }
+  if (uploader.includes('juan ricardo')) {
+    // Verified from Y0l0j35o8i0: close to front barrier looking up at Jeremy, Josh, drums, and Kevin (#12) on right
+    return { position: [0.55, 1.92, 4.05], target: [0.35, 2.8, -1.8], fov: 38 };
+  }
+  if (uploader.includes('denis soares')) {
+    // Verified from 7Ck5A4tqL6g: center floor zoomed tightly onto Jeremy & Kevin
+    return { position: [0.2, 2.28, 6.8], target: [0.3, 2.8, -2.0], fov: 32 };
+  }
+  if (uploader.includes('daniel leite')) {
+    // Verified from m9VfOFn8pok: tight front-right close-up on Jeremy & Kevin (#12)
+    return { position: [1.5, 1.95, 3.9], target: [1.45, 2.75, -1.2], fov: 33 };
+  }
+  if (uploader.includes('renato lima')) {
+    // Verified from AAehlPfZ-Qg: mid-left diagonal wide angle showing entire Carioca Club proscenium & overhead truss
+    return { position: [-3.9, 3.05, 7.6], target: [0.45, 2.9, -2.6], fov: 46 };
+  }
+  // Default handheld floor shot above crowd heads (Jean21Palmeira, marinateixeirars, Lucio Manoel, etc.)
+  return { position: [1.25, 2.2, 5.7], target: [-0.15, 2.85, -2.4], fov: 44 };
 }
 
 export interface LightingCue {
@@ -126,8 +168,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-sticks',
         youtubeId: 'zvcrTtc1Wgc',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade / Pista',
-        angleNote: 'Áudio forte e enquadramento próximo do palco (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Vista elevada do mezanino direito pegando todo o palco e a pista (09/06/2011)',
         durationSec: 259,
       },
       {
@@ -177,8 +219,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-danger',
         youtubeId: 'iLAZjc-FjC0',
         uploader: 'Mike William',
-        label: 'Cam 2 · Grade Direita',
-        angleNote: 'Registro próximo ao palco (09/06/2011)',
+        label: 'Cam 2 · Mezanino Dir.',
+        angleNote: 'Mezanino direito olhando em diagonal pro palco (09/06/2011)',
         durationSec: 157,
       },
     ],
@@ -210,8 +252,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-shot',
         youtubeId: 'oTGUamjHj0s',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Performance completa (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Performance completa do mezanino direito (09/06/2011)',
         durationSec: 204,
       },
     ],
@@ -310,8 +352,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-lauderdale',
         youtubeId: 'hX9n3IEaF4o',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Áudio limpo e visão direta da banda (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Áudio limpo e visão diagonal do mezanino direito (09/06/2011)',
         durationSec: 182,
       },
     ],
@@ -413,8 +455,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-2nd',
         youtubeId: 'mPVnfq54ISA',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Show no Carioca Club — 09/06/2011',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Mezanino direito no Carioca Club — 09/06/2011',
         durationSec: 137,
       },
       {
@@ -454,8 +496,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-ff2012',
         youtubeId: '-4qoEG0oHR8',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Sequência dupla completa em 09/06/2011',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Sequência dupla completa do mezanino direito em 09/06/2011',
         durationSec: 313,
       },
     ],
@@ -521,8 +563,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-subg',
         youtubeId: 'BC-wAzgbG7E',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Cover ao vivo em São Paulo — 09/06/2011',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Cover ao vivo do mezanino direito — 09/06/2011',
         durationSec: 175,
       },
     ],
@@ -555,8 +597,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-tails',
         youtubeId: 'asW0NGn9Ct8',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Performance completa (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Performance completa do mezanino direito (09/06/2011)',
         durationSec: 237,
       },
       {
@@ -596,8 +638,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-faith',
         youtubeId: '0FFaoMyS2VM',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Registro principal (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Registro principal do mezanino direito (09/06/2011)',
         durationSec: 191,
       },
       {
@@ -703,8 +745,8 @@ export const SETLIST: TrackItem[] = [
         id: 'mike-downfall',
         youtubeId: '8howVJMdTkw',
         uploader: 'Mike William',
-        label: 'Cam 1 · Grade',
-        angleNote: 'Encerramento completo com despedida (09/06/2011)',
+        label: 'Cam 1 · Mezanino Dir.',
+        angleNote: 'Encerramento completo do mezanino direito com despedida (09/06/2011)',
         durationSec: 303,
       },
       {

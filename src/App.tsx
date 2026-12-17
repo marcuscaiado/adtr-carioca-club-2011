@@ -21,6 +21,7 @@ import {
   formatTime,
   generateWaveformBars,
   getCueAtProgress,
+  getRealLifeFanView,
   inferFanStagePreset,
   SETLIST,
   SHOW_META,
@@ -126,16 +127,18 @@ export function App() {
     }
   }, [compareMode, syncFanPov, activeFanCam]);
 
-  // Push live state to Three.js scene
+  // Push live state to Three.js scene (including exact calibrated real-life fan lens & POV when Sync POV is active!)
   useEffect(() => {
+    const useFanExactView = compareMode && syncFanPov && cameraPreset !== 'orbit';
     sceneRef.current?.updateState({
       isPlaying: isPlaying || !hasInteracted, // Gentle ambient stage lights on first impression
       bpm: currentTrack.bpm,
       cue: activeCue,
       crowdAnimated,
       cameraPreset,
+      customCameraView: useFanExactView ? getRealLifeFanView(activeFanCam) : null,
     });
-  }, [isPlaying, hasInteracted, currentTrack.bpm, activeCue, crowdAnimated, cameraPreset]);
+  }, [isPlaying, hasInteracted, currentTrack.bpm, activeCue, crowdAnimated, cameraPreset, compareMode, syncFanPov, activeFanCam]);
 
   // Synth playback controller when in Synth or Studio mode
   useEffect(() => {
