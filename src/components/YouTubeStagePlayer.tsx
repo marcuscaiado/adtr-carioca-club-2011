@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Video } from 'lucide-react';
+import { ExternalLink, HardDrive, Video } from 'lucide-react';
 import { FanCamera, TrackItem } from '../data/setlist';
+import { LiveAudioEngine } from '../engine/LiveAudioEngine';
 
 declare global {
   interface Window {
@@ -48,15 +49,17 @@ interface YouTubeStagePlayerProps {
   camera: FanCamera;
   compareMode: boolean;
   isPlaying: boolean;
-  audioMode: 'recording' | 'synth';
   volume: number;
   muted: boolean;
+  playbackRate: number;
   seekRequest: { time: number; seq: number } | null;
+  audioEngine: LiveAudioEngine;
   onSelectCamera: (camIndex: number) => void;
   selectedCameraIndex: number;
   onTimeUpdate: (currentSec: number, durationSec: number) => void;
   onEnded: () => void;
   onPlayStateSync: (playing: boolean) => void;
+  onSourceModeChange?: (mode: 'local-mp4' | 'youtube') => void;
 }
 
 let ytApiPromise: Promise<void> | null = null;
@@ -83,32 +86,100 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   camera,
   compareMode,
   isPlaying,
-  audioMode,
   volume,
   muted,
+  playbackRate,
   seekRequest,
+  audioEngine,
   onSelectCamera,
   selectedCameraIndex,
   onTimeUpdate,
   onEnded,
   onPlayStateSync,
+  onSourceModeChange,
 }) => {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<YTPlayerInstance | null>(null);
-  const readyRef = useRef(false);
-  const activeVideoIdRef = useRef<string>(camera.youtubeId);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const ytHostRef = useRef<HTMLDivElement>(null);
+  const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
+  const ytReadyRef = useRef(false);
+  const activeYtIdRef = useRef<string>(camera.youtubeId);
   const isPlayingRef = useRef(isPlaying);
-  const audioModeRef = useRef(audioMode);
-  const [ytReady, setYtReady] = useState(false);
 
+  const [localFailed, setLocalFailed] = useState<boolean>(false);
+  const [ytReady, setYtReady] = useState<boolean>(false);
+
+  const useLocal = Boolean(camera.localMp4) && !localFailed;
   isPlayingRef.current = isPlaying;
-  audioModeRef.current = audioMode;
+
+  // Reset local fallback flag whenever camera changes
+  useEffect(() => {
+    setLocalFailed(false);
+  }, [camera.id, camera.localMp4]);
 
   useEffect(() => {
+    onSourceModeChange?.(useLocal ? 'local-mp4' : 'youtube');
+  }, [useLocal, onSourceModeChange]);
+
+  // Attach Web Audio API real-time crossover & FFT analyzer to the native <video> element once
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    audioEngine.attachVideoElement(vid);
+  }, [audioEngine]);
+
+  // Local MP4 play / pause / volume / speed sync
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.playbackRate = playbackRate;
+    audioEngine.setVolume(volume, muted);
+
+    if (useLocal) {
+      if (isPlaying) {
+        audioEngine.resume();
+        const p = vid.play();
+        if (p) {
+          p.catch(() => {
+            // Browser blocked autoplay before user click
+          });
+        }
+      } else {
+        vid.pause();
+      }
+    } else {
+      vid.pause();
+    }
+  }, [useLocal, isPlaying, volume, muted, playbackRate, camera.localMp4, audioEngine]);
+
+  // Local MP4 seek sync
+  useEffect(() => {
+    if (!seekRequest || !useLocal || !videoRef.current) return;
+    videoRef.current.currentTime = seekRequest.time;
+  }, [seekRequest, useLocal]);
+
+  // Mount fallback YouTube IFrame API player ONLY when needed (secondary angles or hosted build without local MP4)
+  useEffect(() => {
+    if (useLocal) {
+      if (ytReadyRef.current && ytPlayerRef.current) {
+        ytPlayerRef.current.pauseVideo();
+      }
+      return;
+    }
+
     let cancelled = false;
     void loadYouTubeApi().then(() => {
-      if (cancelled || !hostRef.current || !window.YT?.Player) return;
-      const player = new window.YT.Player(hostRef.current, {
+      if (cancelled || !ytHostRef.current || !window.YT?.Player) return;
+      if (ytPlayerRef.current) {
+        if (activeYtIdRef.current !== camera.youtubeId) {
+          activeYtIdRef.current = camera.youtubeId;
+          if (isPlayingRef.current) ytPlayerRef.current.loadVideoById(camera.youtubeId, camera.startOffsetSec ?? 0);
+          else ytPlayerRef.current.cueVideoById(camera.youtubeId, camera.startOffsetSec ?? 0);
+        }
+        return;
+      }
+
+      activeYtIdRef.current = camera.youtubeId;
+      const player = new window.YT.Player(ytHostRef.current, {
         videoId: camera.youtubeId,
         playerVars: {
           autoplay: 0,
@@ -121,96 +192,56 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
         events: {
           onReady: (e) => {
             if (cancelled) return;
-            readyRef.current = true;
+            ytReadyRef.current = true;
             setYtReady(true);
             e.target.setVolume(Math.round(volume * 100));
-            if (muted || audioModeRef.current === 'synth') e.target.mute();
+            if (muted) e.target.mute();
             else e.target.unMute();
-            if (isPlayingRef.current) {
-              e.target.playVideo();
-            }
+            if (isPlayingRef.current) e.target.playVideo();
           },
           onStateChange: (e) => {
             if (!window.YT?.PlayerState) return;
-            if (e.data === window.YT.PlayerState.ENDED) {
-              onEnded();
-            } else if (e.data === window.YT.PlayerState.PLAYING) {
-              onPlayStateSync(true);
-            } else if (e.data === window.YT.PlayerState.PAUSED) {
-              onPlayStateSync(false);
-            }
+            if (e.data === window.YT.PlayerState.ENDED) onEnded();
+            else if (e.data === window.YT.PlayerState.PLAYING) onPlayStateSync(true);
+            else if (e.data === window.YT.PlayerState.PAUSED) onPlayStateSync(false);
           },
         },
       });
-      playerRef.current = player;
+      ytPlayerRef.current = player;
     });
 
     return () => {
       cancelled = true;
-      readyRef.current = false;
-      playerRef.current?.destroy();
-      playerRef.current = null;
     };
-    // Mount once so Compare toggle never interrupts playback
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [useLocal, camera.youtubeId]);
 
-  // Switch YouTube video when track or fan camera changes
+  // YouTube play/pause/volume/seek sync when in fallback mode
   useEffect(() => {
-    if (!readyRef.current || !playerRef.current) return;
-    if (activeVideoIdRef.current !== camera.youtubeId) {
-      activeVideoIdRef.current = camera.youtubeId;
-      if (isPlaying) {
-        playerRef.current.loadVideoById(camera.youtubeId, camera.startOffsetSec ?? 0);
-      } else {
-        playerRef.current.cueVideoById(camera.youtubeId, camera.startOffsetSec ?? 0);
-      }
-    }
-  }, [camera.youtubeId, camera.startOffsetSec, isPlaying]);
+    if (useLocal || !ytReadyRef.current || !ytPlayerRef.current) return;
+    ytPlayerRef.current.setVolume(Math.round(volume * 100));
+    if (muted) ytPlayerRef.current.mute();
+    else ytPlayerRef.current.unMute();
+    if (isPlaying) ytPlayerRef.current.playVideo();
+    else ytPlayerRef.current.pauseVideo();
+  }, [useLocal, isPlaying, volume, muted]);
 
-  // Play / Pause sync
   useEffect(() => {
-    if (!readyRef.current || !playerRef.current) return;
-    if (audioMode === 'recording') {
-      if (isPlaying) playerRef.current.playVideo();
-      else playerRef.current.pauseVideo();
-    } else {
-      // In synth mode keep video playing muted if compareMode is open, else pause
-      if (isPlaying && compareMode) playerRef.current.playVideo();
-      else playerRef.current.pauseVideo();
-    }
-  }, [isPlaying, audioMode, compareMode]);
+    if (!seekRequest || useLocal || !ytReadyRef.current || !ytPlayerRef.current) return;
+    ytPlayerRef.current.seekTo(seekRequest.time, true);
+  }, [seekRequest, useLocal]);
 
-  // Volume & Mute sync
+  // Poll YouTube timestamp when in YouTube fallback mode
   useEffect(() => {
-    if (!readyRef.current || !playerRef.current) return;
-    playerRef.current.setVolume(Math.round(volume * 100));
-    if (muted || audioMode === 'synth') {
-      playerRef.current.mute();
-    } else {
-      playerRef.current.unMute();
-    }
-  }, [volume, muted, audioMode]);
-
-  // Seek requests from waveform scrubber
-  useEffect(() => {
-    if (!seekRequest || !readyRef.current || !playerRef.current) return;
-    playerRef.current.seekTo(seekRequest.time, true);
-  }, [seekRequest]);
-
-  // Poll timestamp at 4 Hz to synchronize 3D lighting cues & waveform smoothly
-  useEffect(() => {
+    if (useLocal) return;
     const id = window.setInterval(() => {
-      if (!readyRef.current || !playerRef.current) return;
-      if (audioModeRef.current !== 'recording') return;
-      const cur = playerRef.current.getCurrentTime?.() ?? 0;
-      const dur = playerRef.current.getDuration?.() || track.durationSec;
-      if (Number.isFinite(cur) && dur > 0) {
-        onTimeUpdate(cur, dur);
-      }
+      if (!ytReadyRef.current || !ytPlayerRef.current) return;
+      const cur = ytPlayerRef.current.getCurrentTime?.() ?? 0;
+      const dur = ytPlayerRef.current.getDuration?.() || track.durationSec;
+      if (Number.isFinite(cur) && dur > 0) onTimeUpdate(cur, dur);
     }, 250);
     return () => clearInterval(id);
-  }, [onTimeUpdate, track.durationSec]);
+  }, [useLocal, onTimeUpdate, track.durationSec]);
 
   return (
     <div className={compareMode ? 'compare-pane' : 'yt-audio-hidden'}>
@@ -221,6 +252,7 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             marginBottom: 12,
+            gap: 8,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -238,41 +270,124 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
               Carioca Club Cameras · 09/06/2011
             </span>
           </div>
-          <a
-            href={`https://youtu.be/${camera.youtubeId}`}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              fontSize: 11,
-              color: '#94a3b8',
-              textDecoration: 'none',
-            }}
-          >
-            YouTube original <ExternalLink size={12} />
-          </a>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {useLocal && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '3px 8px',
+                  borderRadius: 999,
+                  background: 'rgba(16, 185, 129, 0.16)',
+                  border: '1px solid rgba(52, 211, 153, 0.45)',
+                  color: '#6ee7b7',
+                  fontSize: 10.5,
+                  fontFamily: 'var(--font-mono)',
+                }}
+              >
+                <HardDrive size={11} /> MP4 Local
+              </span>
+            )}
+            <a
+              href={`https://youtu.be/${camera.youtubeId}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                fontSize: 11,
+                color: '#94a3b8',
+                textDecoration: 'none',
+              }}
+            >
+              YouTube original <ExternalLink size={12} />
+            </a>
+          </div>
         </div>
       )}
 
       <div className={compareMode ? 'compare-video-frame' : 'yt-hidden-frame'}>
-        <div ref={hostRef} className="yt-host-inner" />
-        {compareMode && !ytReady && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'grid',
-              placeItems: 'center',
-              background: '#050508',
-              color: '#94a3b8',
-              fontSize: 13,
-            }}
-          >
-            Carregando gravação original de 09/06/2011...
-          </div>
-        )}
+        {/* Primary Native HTML5 Video Player (Real Preserved June 9, 2011 MP4 + Web Audio FFT) */}
+        <video
+          ref={videoRef}
+          src={camera.localMp4 ? encodeURI(camera.localMp4) : undefined}
+          playsInline
+          preload="metadata"
+          controls={compareMode}
+          style={{
+            display: useLocal ? 'block' : 'none',
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            background: '#000',
+          }}
+          onTimeUpdate={(e) => {
+            if (!useLocal) return;
+            const v = e.currentTarget;
+            onTimeUpdate(v.currentTime, Number.isFinite(v.duration) && v.duration > 0 ? v.duration : track.durationSec);
+          }}
+          onLoadedMetadata={(e) => {
+            if (!useLocal) return;
+            const v = e.currentTarget;
+            if (Number.isFinite(v.duration) && v.duration > 0) {
+              onTimeUpdate(v.currentTime, v.duration);
+            }
+            if (isPlayingRef.current) {
+              audioEngine.resume();
+              void v.play().catch(() => {});
+            }
+          }}
+          onPlay={() => {
+            if (useLocal) {
+              audioEngine.resume();
+              onPlayStateSync(true);
+            }
+          }}
+          onPause={() => {
+            if (useLocal && !videoRef.current?.ended) {
+              onPlayStateSync(false);
+            }
+          }}
+          onEnded={() => {
+            if (useLocal) onEnded();
+          }}
+          onError={() => {
+            if (camera.localMp4) setLocalFailed(true);
+          }}
+        />
+
+        {/* Automatic YouTube IFrame Fallback (for extra camera angles or remote hosting without local MP4s) */}
+        <div
+          style={{
+            display: useLocal ? 'none' : 'block',
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+          }}
+        >
+          <div ref={ytHostRef} className="yt-host-inner" />
+          {compareMode && !ytReady && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'grid',
+                placeItems: 'center',
+                background: '#050508',
+                color: '#94a3b8',
+                fontSize: 13,
+              }}
+            >
+              Carregando câmera alternativa do YouTube (09/06/2011)...
+            </div>
+          )}
+        </div>
       </div>
 
       {compareMode && (

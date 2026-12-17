@@ -7,6 +7,8 @@ export interface CustomCameraView {
 export interface FanCamera {
   id: string;
   youtubeId: string;
+  /** Local preserved MP4 path served at /media/mp4/... (falls back cleanly to YouTube if absent) */
+  localMp4?: string;
   uploader: string;
   label: string;
   angleNote: string;
@@ -135,6 +137,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'renato-intro',
         youtubeId: 'AAehlPfZ-Qg',
+        localMp4: '/media/mp4/01 - Intro - Abertura.mp4',
         uploader: 'Renato Lima',
         label: 'Cam 1 · Pista Centro',
         angleNote: 'Visão aberta do palco e iluminação branca na entrada',
@@ -167,6 +170,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-sticks',
         youtubeId: 'zvcrTtc1Wgc',
+        localMp4: '/media/mp4/02 - Sticks and Bricks.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Vista elevada do mezanino direito pegando todo o palco e a pista (09/06/2011)',
@@ -210,6 +214,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'jean-danger',
         youtubeId: 'SfyQJVlW-IY',
+        localMp4: '/media/mp4/03 - The Danger in Starting a Fire.mp4',
         uploader: 'Jean21Palmeira',
         label: 'Cam 1 · Pista Centro',
         angleNote: 'Iluminação verde e amarela clássica sobre o backdrop (09/06/2011)',
@@ -251,6 +256,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-shot',
         youtubeId: 'oTGUamjHj0s',
+        localMp4: '/media/mp4/04 - A Shot in the Dark.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Performance completa do mezanino direito (09/06/2011)',
@@ -284,6 +290,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'carol-mylife',
         youtubeId: 'c3ZFDuzC6Qs',
+        localMp4: '/media/mp4/05 - My Life for Hire.mp4',
         uploader: 'Carolina Gomes',
         label: 'Cam 1 · Pista Esquerda',
         angleNote: 'Registro completo da pista (09/06/2011)',
@@ -318,6 +325,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'carol-wax',
         youtubeId: 'rB0vUzpuOvM',
+        localMp4: '/media/mp4/06 - Im Made of Wax Larry What Are You Made Of.mp4',
         uploader: 'Carolina Gomes',
         label: 'Cam 1 · Pista',
         angleNote: 'Clássico do Homesick no Carioca Club (09/06/2011)',
@@ -351,6 +359,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-lauderdale',
         youtubeId: 'hX9n3IEaF4o',
+        localMp4: '/media/mp4/07 - All Signs Point to Lauderdale.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Áudio limpo e visão diagonal do mezanino direito (09/06/2011)',
@@ -385,6 +394,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'carol-alliwant',
         youtubeId: '5B5mf9r4YTc',
+        localMp4: '/media/mp4/08 - All I Want.mp4',
         uploader: 'Carolina Gomes',
         label: 'Cam 1 · Pista',
         angleNote: 'Registro ao vivo no Carioca Club (09/06/2011)',
@@ -419,6 +429,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'carol-highway',
         youtubeId: 'vbU2pYYReVY',
+        localMp4: '/media/mp4/09 - Mr Highways Thinking About the End.mp4',
         uploader: 'Carolina Gomes',
         label: 'Cam 1 · Pista',
         angleNote: 'Filmagem direta do breakdown lendário (09/06/2011)',
@@ -454,6 +465,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-2nd',
         youtubeId: 'mPVnfq54ISA',
+        localMp4: '/media/mp4/10 - 2nd Sucks.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Mezanino direito no Carioca Club — 09/06/2011',
@@ -495,6 +507,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-ff2012',
         youtubeId: '-4qoEG0oHR8',
+        localMp4: '/media/mp4/11 - Fast Forward to 2012 - You Shouldve Killed Me.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Sequência dupla completa do mezanino direito em 09/06/2011',
@@ -528,6 +541,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'daniel-monument',
         youtubeId: 'm9VfOFn8pok',
+        localMp4: '/media/mp4/12 - Monument.mp4',
         uploader: 'Daniel Leite',
         label: 'Cam 1 · Close Palco HQ',
         angleNote: 'Alta qualidade próximo ao Kevin (#12) e Jeremy (09/06/2011)',
@@ -562,6 +576,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-subg',
         youtubeId: 'BC-wAzgbG7E',
+        localMp4: '/media/mp4/13 - Since U Been Gone.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Cover ao vivo do mezanino direito — 09/06/2011',
@@ -596,6 +611,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-tails',
         youtubeId: 'asW0NGn9Ct8',
+        localMp4: '/media/mp4/14 - You Be Tails Ill Be Sonic.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Performance completa do mezanino direito (09/06/2011)',
@@ -637,6 +653,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-faith',
         youtubeId: '0FFaoMyS2VM',
+        localMp4: '/media/mp4/15 - Have Faith in Me.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Registro principal do mezanino direito (09/06/2011)',
@@ -687,6 +704,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'carol-means',
         youtubeId: 'C0i2rpozKT8',
+        localMp4: '/media/mp4/16 - If It Means a Lot to You.mp4',
         uploader: 'Carolina Gomes',
         label: 'Cam 1 · Pista Centro',
         angleNote: 'Áudio emocionante do coro do público (09/06/2011)',
@@ -744,6 +762,7 @@ export const SETLIST: TrackItem[] = [
       {
         id: 'mike-downfall',
         youtubeId: '8howVJMdTkw',
+        localMp4: '/media/mp4/17 - The Downfall of Us All.mp4',
         uploader: 'Mike William',
         label: 'Cam 1 · Mezanino Dir.',
         angleNote: 'Encerramento completo do mezanino direito com despedida (09/06/2011)',

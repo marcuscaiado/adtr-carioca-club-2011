@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CustomCameraView, LightingCue } from '../data/setlist';
+import { LiveAudioLevels } from './LiveAudioEngine';
 import {
   createBackdropTexture,
   createCariocaApronTexture,
@@ -145,6 +146,7 @@ export interface StageStateInput {
   crowdAnimated: boolean;
   cameraPreset: CameraPresetId;
   customCameraView?: CustomCameraView | null;
+  audioSampler?: (() => LiveAudioLevels) | null;
   strobeFlashOverride?: number;
 }
 
@@ -909,7 +911,11 @@ export class CariocaStageScene {
     const { cue, bpm, crowdAnimated } = this.state;
     const beatHz = bpm / 60;
     const beatPhase = this.elapsed * beatHz * Math.PI * 2;
-    const beatKick = Math.pow(Math.max(0, Math.sin(beatPhase)), 4);
+    const liveAudio = this.state.isPlaying && this.state.audioSampler ? this.state.audioSampler() : null;
+    const hasRealAudio = Boolean(liveAudio && liveAudio.overall > 0.02);
+    const beatKick = hasRealAudio
+      ? Math.min(1.2, (liveAudio!.bass * 1.15 + liveAudio!.overall * 0.45))
+      : Math.pow(Math.max(0, Math.sin(beatPhase)), 4);
     const halfBeat = Math.sin(beatPhase * 0.5);
 
     // Smoothly interpolate lighting palette & fog
