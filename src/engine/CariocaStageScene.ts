@@ -227,8 +227,11 @@ export class CariocaStageScene {
   private resizeObserver: ResizeObserver;
   private strobePulse = 0;
 
-  constructor(container: HTMLElement) {
+  private onUserCameraOverride: (() => void) | null = null;
+
+  constructor(container: HTMLElement, opts?: { onUserCameraOverride?: () => void }) {
     this.container = container;
+    this.onUserCameraOverride = opts?.onUserCameraOverride ?? null;
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#040407');
@@ -358,7 +361,11 @@ export class CariocaStageScene {
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 0) {
           this.orbitRadius = THREE.MathUtils.clamp(this.orbitRadius - (dist - this.lastPinchDist) * 0.03, 5.5, 23);
-          this.state.cameraPreset = 'orbit';
+          if (this.state.cameraPreset !== 'orbit' || this.state.customCameraView) {
+            this.state.cameraPreset = 'orbit';
+            this.state.customCameraView = null;
+            this.onUserCameraOverride?.();
+          }
         }
         this.lastPinchDist = dist;
         return;
@@ -366,10 +373,15 @@ export class CariocaStageScene {
       if (!this.isDragging) return;
       const dx = e.clientX - this.lastPointer.x;
       const dy = e.clientY - this.lastPointer.y;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
       this.lastPointer = { x: e.clientX, y: e.clientY };
       this.orbitTheta -= dx * 0.0065;
       this.orbitPhi = THREE.MathUtils.clamp(this.orbitPhi - dy * 0.005, 0.65, 1.54);
-      this.state.cameraPreset = 'orbit';
+      if (this.state.cameraPreset !== 'orbit' || this.state.customCameraView) {
+        this.state.cameraPreset = 'orbit';
+        this.state.customCameraView = null;
+        this.onUserCameraOverride?.();
+      }
     };
 
     const onUp = (e: PointerEvent) => {

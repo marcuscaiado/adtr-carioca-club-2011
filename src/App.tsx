@@ -80,7 +80,14 @@ export function App() {
   const [seekRequest, setSeekRequest] = useState<{ time: number; seq: number } | null>(null);
 
   const [crowdAnimated, setCrowdAnimated] = useState<boolean>(true);
-  const [syncFanPov, setSyncFanPov] = useState<boolean>(true);
+  const [syncFanPov, setSyncFanPov] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem('adtr_auto_pov');
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
   const [volume, setVolume] = useState<number>(0.88);
   const [muted, setMuted] = useState<boolean>(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
@@ -125,11 +132,25 @@ export function App() {
     window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2800);
   }, []);
 
-  // Mount Three.js 3D Carioca Club scene once
+  // Persist Auto POV preference in localStorage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('adtr_auto_pov', syncFanPov ? '1' : '0');
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [syncFanPov]);
+
+  // Mount Three.js 3D Carioca Club scene once (dragging/zooming with mouse automatically disables Auto POV!)
   useEffect(() => {
     const el = stageContainerRef.current;
     if (!el) return;
-    const stageScene = new CariocaStageScene(el);
+    const stageScene = new CariocaStageScene(el, {
+      onUserCameraOverride: () => {
+        setSyncFanPov(false);
+        setCameraPreset('orbit');
+      },
+    });
     sceneRef.current = stageScene;
     return () => {
       stageScene.dispose();
@@ -390,22 +411,20 @@ export function App() {
             </button>
           )}
 
-          {hasLocalStems && (
-            <button
-              type="button"
-              className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
-              onClick={() => {
-                const next = viewMode === 'rig' ? 'stage' : 'rig';
-                setViewMode(next);
-                if (next === 'rig' && hasLocalStems) {
-                  setAudioSource('stems');
-                }
-              }}
-              title="Abrir estúdio real de 6 stems (Vocais, Guitarra, Baixo, Bateria, Piano, Synths)"
-            >
-              <Sliders size={15} /> <span className="hide-xs">Inside the Pit</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={`pill-btn ${viewMode === 'rig' ? 'accent-active' : ''}`}
+            onClick={() => {
+              const next = viewMode === 'rig' ? 'stage' : 'rig';
+              setViewMode(next);
+              if (next === 'rig' && hasStudioOption) {
+                setAudioSource('stems');
+              }
+            }}
+            title="Abrir estúdio de 6 stems (Vocais, Guitarra, Baixo, Bateria, Piano, Synths)"
+          >
+            <Sliders size={15} /> <span className="hide-xs">Stems</span>
+          </button>
 
           {viewMode === 'stage' && (
             <div className="camera-menu-wrap">
