@@ -604,24 +604,7 @@ export function App() {
 
           {/* Live Synced Fan POV Indicator when Compare split-screen is open */}
           {compareMode && (
-            <div
-              style={{
-                position: 'absolute',
-                top: 74,
-                right: 20,
-                zIndex: 26,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '6px 12px',
-                borderRadius: 999,
-                background: 'rgba(10, 11, 16, 0.78)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid rgba(239, 68, 68, 0.45)',
-                fontSize: 11.5,
-                color: '#f8fafc',
-              }}
-            >
+            <div className="fan-pov-pill">
               <span className="live-dot" />
               <span>
                 POV 3D · <strong>{activeFanCam.uploader}</strong> ({currentCamMeta.label})
@@ -801,7 +784,7 @@ export function App() {
             {supportsFullscreen && (
               <button
                 type="button"
-                className="pill-btn pill-icon-btn"
+                className="pill-btn pill-icon-btn hide-sm"
                 onClick={toggleFullscreen}
                 title="Tela cheia"
                 aria-label="Alternar tela cheia"
